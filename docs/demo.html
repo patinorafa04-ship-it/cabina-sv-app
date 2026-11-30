@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demo de Cabina SV</title>
-<meta name="description" content="Prueba Cabina SV desde el navegador: una simulación interactiva del tablero, la navegación con guía por voz, el modo sin internet, la música y los ajustes.">
+<meta name="description" content="Prueba Cabina SV desde el navegador: una simulación interactiva del tablero, la navegación con guía por voz, el modo sin internet, la música, la radio y los ajustes.">
 <meta property="og:title" content="Demo de Cabina SV">
 <meta property="og:description" content="Toca y recorre la app antes de instalarla. Simulación interactiva, hecha en El Salvador.">
 <meta property="og:image" content="https://patinorafa04-ship-it.github.io/cabina-sv-app/imagenes/portada.png">
@@ -16,7 +16,7 @@
   :root {
     color-scheme: dark;
     --fondo: #0D1015; --tarjeta: #161A21; --borde: rgba(255,255,255,.08);
-    --texto: #E8ECF1; --gris: #9AA4B2; --acento: #3DD6C3; --azul: #0F47AF; --azul-claro: #3B7DE8;
+    --texto: #E8ECF1; --gris: #9AA4B2; --acento: #3DD6C3; --azul: #0F47AF;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.6 Inter, system-ui, sans-serif; }
@@ -34,14 +34,12 @@
   .avisos li { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 999px; padding: 5px 13px; font-size: 14px; }
   .avisos li.ojo { border-color: #f2b84b; color: #f6cc78; }
 
-  /* Marco del tablero: se dibuja a 1600 x 725 (como la app) y se escala al ancho disponible */
   .marco { position: relative; width: 100%; aspect-ratio: 1600 / 725; border-radius: 18px; overflow: hidden;
            background: #0b0d12; border: 6px solid #22262e; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   .marco:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border: 0; border-radius: 0; }
   .girar { display: none; text-align: center; color: var(--gris); font-size: 14px; margin: 8px 0 0; }
   @media (orientation: portrait) and (max-width: 700px) { .girar { display: block; } .marco { border-width: 3px; border-radius: 10px; } }
 
-  /* Guía del recorrido, fuera del tablero para que se lea bien en celular */
   .guia { margin: 14px 0 0; background: linear-gradient(135deg, color-mix(in srgb, var(--acento) 16%, var(--tarjeta)), var(--tarjeta));
           border: 1px solid var(--borde); border-radius: 18px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
   .guia .paso { font: 700 14px/1 "Space Grotesk", sans-serif; color: #0D1015; background: var(--acento); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
@@ -57,158 +55,199 @@
   .tarjeta .btn { display: inline-flex; text-decoration: none; margin: 4px 6px 0 0; }
   footer { border-top: 1px solid var(--borde); padding: 18px 0; color: var(--gris); font-size: 14px; }
 
-  /* ===================== Tablero (coordenadas de 1600 x 725) ===================== */
-  #escenario { position: absolute; left: 0; top: 0; width: 1600px; height: 725px; transform-origin: 0 0;
-               font-family: Inter, system-ui, sans-serif; color: #E8ECF1; background: #0b0d12; user-select: none; -webkit-user-select: none; --a: #3DD6C3; }
+  /* ===================== Tablero (1600 x 725, como la app) ===================== */
+  #escenario {
+    --a: #3DD6C3; --bg: #0D1015; --card: #161A21; --card2: #1E232C; --txt: #E8ECF1; --sub: #9AA4B2; --linea: #222833; --tono: #3a3f4b;
+    --mar: #0d1a2e; --tierra: #17202e; --relieve: #1b2636; --via: #6f86b3; --via2: #8aa2d0; --mtxt: #E8ECF1; --halo: #121826;
+    position: absolute; left: 0; top: 0; width: 1600px; height: 725px; transform-origin: 0 0;
+    font-family: Inter, system-ui, sans-serif; color: var(--txt); background: var(--bg); user-select: none; -webkit-user-select: none;
+  }
+  #escenario.claro {
+    --bg: #EEF1F5; --card: #FFFFFF; --card2: #E2E7EE; --txt: #14181F; --sub: #586272; --linea: #dfe4ec; --tono: #dfe4ec;
+    --mar: #a8cdee; --tierra: #f4f2eb; --relieve: #e7ead9; --via: #a2adc0; --via2: #f0b44c; --mtxt: #1f2733; --halo: #f4f2eb;
+  }
   .pantalla { position: absolute; inset: 0; display: none; }
   .pantalla.activa { display: block; }
   .ic { width: 1em; height: 1em; fill: currentColor; vertical-align: middle; }
   .toca { cursor: pointer; }
-  .toca:active { filter: brightness(1.25); }
+  .toca:active { filter: brightness(1.2); }
 
   /* Inicio */
-  .arriba { position: absolute; left: 100px; right: 60px; top: 22px; height: 100px; display: flex; align-items: center; }
+  .arriba { position: absolute; left: 100px; right: 56px; top: 22px; height: 100px; display: flex; align-items: center; }
   .hora { font-size: 84px; font-weight: 400; letter-spacing: -2px; }
-  .hora small { font-size: 30px; color: #9AA4B2; margin-left: 10px; letter-spacing: 0; }
+  .hora small { font-size: 30px; color: var(--sub); margin-left: 10px; letter-spacing: 0; }
   .saludo { margin-left: 30px; font-size: 32px; line-height: 1.25; }
-  .saludo span { color: #C9D1DC; }
-  .iconos { margin-left: auto; display: flex; gap: 46px; font-size: 40px; color: #C9D1DC; }
+  .saludo span:first-child { color: var(--sub); }
+  .iconos { margin-left: auto; display: flex; gap: 22px; font-size: 40px; color: var(--sub); }
+  .iconos > * { width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%; }
   .iconos .apagado { color: #e06c6c; }
-  .gad { position: absolute; background: #161A21; border-radius: 34px; overflow: hidden; }
-  .carro { left: 102px; top: 140px; width: 400px; height: 118px; display: flex; align-items: center; gap: 20px; padding: 0 18px; font-size: 32px; }
-  .avatar { width: 82px; height: 82px; border-radius: 50%; background: #EDEFF3; color: #111; display: grid; place-items: center; font-weight: 600; font-size: 30px; }
+  .iconos .num { position: relative; }
+  .iconos .num::after { content: attr(data-n); position: absolute; right: 6px; top: 6px; background: var(--a); color: #0b0d12; font-size: 18px; font-weight: 700; border-radius: 12px; padding: 0 7px; line-height: 24px; }
+  .gad { position: absolute; background: var(--card); border-radius: 34px; overflow: hidden; }
+  .carro { left: 102px; top: 140px; width: 400px; height: 118px; display: flex; align-items: center; gap: 20px; padding: 0 18px; font-size: 32px; white-space: nowrap; }
+  .avatar { width: 82px; height: 82px; border-radius: 50%; background: #EDEFF3; color: #111; display: grid; place-items: center; font-weight: 600; font-size: 30px; overflow: hidden; flex: none; }
+  .avatar img { width: 72%; height: 72%; object-fit: contain; }
   .radio-g { left: 102px; top: 278px; width: 400px; height: 292px; padding: 28px; text-align: center; }
   .radio-g .tit { display: flex; align-items: center; gap: 14px; font-size: 30px; text-align: left; }
-  .radio-g .tit .ic { color: #4A9BF0; font-size: 38px; }
-  .radio-g .est { font-size: 34px; margin-top: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .radio-g .sub { color: #9AA4B2; font-size: 26px; }
-  .redondo { width: 96px; height: 96px; border-radius: 50%; background: #4A9BF0; color: #0b0d12; display: grid; place-items: center; font-size: 46px; margin: 12px auto 0; }
-  .mapa-g { left: 528px; top: 140px; width: 616px; height: 430px; background: #121826; }
-  .buscador { position: absolute; left: 20px; right: 20px; top: 18px; height: 88px; border-radius: 44px; background: rgba(28,33,43,.95);
-              display: flex; align-items: center; gap: 18px; padding: 0 30px; font-size: 32px; color: #C9D1DC; z-index: 2; }
-  .buscador .ic { font-size: 40px; }
+  .radio-g .tit .ic { color: var(--a); font-size: 38px; }
+  .radio-g .tit .lista-ic { margin-left: auto; font-size: 40px; color: var(--sub); }
+  .radio-g .est { font-size: 34px; margin-top: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .radio-g .sub { color: var(--sub); font-size: 26px; }
+  .redondo { width: 96px; height: 96px; border-radius: 50%; background: var(--a); color: #0b0d12; display: grid; place-items: center; font-size: 46px; margin: 12px auto 0; }
+  .mapa-g { left: 528px; top: 140px; width: 616px; height: 430px; background: var(--mar); }
+  .buscador { position: absolute; left: 20px; right: 20px; top: 18px; height: 88px; border-radius: 44px; background: color-mix(in srgb, var(--card) 94%, transparent);
+              display: flex; align-items: center; gap: 18px; padding: 0 30px; font-size: 30px; color: var(--sub); z-index: 2; white-space: nowrap; overflow: hidden; }
+  .buscador .ic { font-size: 40px; flex: none; }
+  .navegando .buscador { color: var(--txt); border: 3px solid var(--a); }
   .musica-g { left: 1168px; top: 140px; width: 402px; height: 430px; padding: 26px; text-align: center; }
-  .portada { height: 150px; border-radius: 20px; background: linear-gradient(135deg, #1b3f86, #3f7be0); position: relative; }
-  .portada .abrir { position: absolute; right: 8px; top: 8px; width: 80px; height: 80px; border-radius: 50%; background: #3a3f4b; display: grid; place-items: center; font-size: 40px; }
+  .portada { height: 150px; border-radius: 20px; position: relative; transition: background .4s; }
+  .portada .abrir { position: absolute; right: 8px; top: 8px; width: 80px; height: 80px; border-radius: 50%; background: var(--tono); color: var(--txt); display: grid; place-items: center; font-size: 40px; }
   .musica-g .can { font-size: 31px; margin-top: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .musica-g .art { color: #9AA4B2; font-size: 24px; }
-  .barra-p { height: 4px; background: #2a2f3a; border-radius: 2px; margin: 14px 0 6px; position: relative; }
-  .barra-p i { position: absolute; left: 0; top: 0; bottom: 0; background: #4A9BF0; border-radius: 2px; width: 0; }
-  .t { text-align: right; color: #9AA4B2; font-size: 22px; }
+  .musica-g .art { color: var(--sub); font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra-p { height: 4px; background: var(--linea); border-radius: 2px; margin: 14px 0 6px; position: relative; }
+  .barra-p i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--a); border-radius: 2px; width: 0; }
+  .t { text-align: right; color: var(--sub); font-size: 22px; }
   .controles { display: flex; justify-content: center; align-items: center; gap: 44px; font-size: 48px; }
   .controles .redondo { margin: 0; }
+  .llamadas-g { left: 1168px; top: 140px; width: 402px; height: 430px; padding: 26px; display: none; }
+  .con-llamadas .llamadas-g { display: block; } .con-llamadas .musica-g { display: none; }
+  .llamadas-g h3 { margin: 0 0 12px; font-weight: 500; font-size: 30px; display: flex; gap: 12px; align-items: center; } .llamadas-g h3 .ic { color: var(--a); }
+  .contacto { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linea); font-size: 28px; }
+  .contacto i { width: 60px; height: 60px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-style: normal; font-size: 24px; flex: none; }
+  .contacto .ic { margin-left: auto; color: var(--a); font-size: 40px; }
   .abajo { position: absolute; top: 590px; height: 118px; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 32px; }
-  .vel { left: 102px; width: 350px; } .vel b { font-size: 64px; font-weight: 400; color: #4A9BF0; }
-  .bt { left: 476px; width: 350px; } .bt small { display: block; font-size: 22px; color: #9AA4B2; line-height: 1; }
+  .vel { left: 102px; width: 350px; } .vel b { font-size: 64px; font-weight: 400; color: var(--a); }
+  .bt { left: 476px; width: 350px; } .bt small { display: block; font-size: 22px; color: var(--sub); line-height: 1; }
   .ajus { left: 848px; width: 350px; } .apps { left: 1220px; width: 350px; }
-  .abajo .ic { color: #4A9BF0; font-size: 44px; }
+  .abajo .ic { color: var(--a); font-size: 44px; }
+  .chip-nav { position: absolute; left: 20px; bottom: 18px; z-index: 2; background: var(--a); color: #0b0d12; border-radius: 30px; padding: 10px 20px; font-size: 24px; font-weight: 600; display: none; }
+  .navegando .chip-nav { display: block; }
+
+  .emergente { position: absolute; right: 56px; top: 110px; width: 560px; background: var(--card); border: 2px solid var(--linea); border-radius: 30px; padding: 24px; z-index: 15; display: none; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+  .emergente.ver { display: block; }
+  .emergente h3 { margin: 0 0 8px; font-weight: 500; font-size: 30px; }
+  .emergente .nota-p { color: var(--sub); font-size: 22px; margin-top: 12px; }
 
   /* Mapa dibujado (SVG) */
   .mapa { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .mapa .mar { fill: #0d1a2e; } .mapa .tierra { fill: #17202e; }
-  .mapa .via { fill: none; stroke: #6f86b3; stroke-width: 5; stroke-linecap: round; }
-  .mapa .via.grande { stroke-width: 8; stroke: #8aa2d0; }
-  .mapa .lugar { fill: #E8ECF1; font: 600 30px Inter, sans-serif; paint-order: stroke; stroke: #121826; stroke-width: 6px; }
-  .mapa .lugar.peq { font-size: 22px; font-weight: 500; fill: #b9c3d2; }
-  .mapa .relieve { fill: #1b2636; }
-  .sin-red .mapa .relieve { display: none; }
-  .sin-red .mapa .lugar.peq { display: none; }
-  .mapa .ruta { fill: none; stroke: #4A9BF0; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+  .mapa .mar { fill: var(--mar); } .mapa .tierra { fill: var(--tierra); } .mapa .relieve { fill: var(--relieve); }
+  .mapa .via { fill: none; stroke: var(--via); stroke-width: 5; stroke-linecap: round; }
+  .mapa .via.grande { stroke-width: 9; stroke: var(--via2); }
+  .mapa .lugar { fill: var(--mtxt); font: 600 30px Inter, sans-serif; paint-order: stroke; stroke: var(--halo); stroke-width: 7px; }
+  .mapa .lugar.peq { font-size: 22px; font-weight: 500; }
+  .sin-red .mapa .relieve, .sin-red .mapa .lugar.peq { display: none; }
+  .mapa .ruta { fill: none; stroke: #3B7DE8; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
   .mapa .ruta-borde { fill: none; stroke: #0b2f63; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
-  .mapa .hecha { fill: none; stroke: #7d8594; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+  .mapa .hecha { fill: none; stroke: #8a92a0; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+  .mapa .ruta-mini { display: none; } .navegando .mapa .ruta-mini { display: inline; }
 
   /* Buscar */
-  .panel { position: absolute; left: 94px; top: 22px; width: 700px; bottom: 24px; background: #161A21; border-radius: 34px; padding: 28px; z-index: 3; }
+  .panel { position: absolute; left: 94px; top: 22px; width: 700px; bottom: 24px; background: var(--card); border-radius: 34px; padding: 28px; z-index: 3; }
   .cab { display: flex; align-items: center; gap: 24px; }
-  .atras { width: 96px; height: 96px; border-radius: 50%; background: #3a3f4b; display: grid; place-items: center; font-size: 44px; flex: none; }
-  .campo { flex: 1; height: 88px; border-radius: 18px; border: 2px solid #6f7787; display: flex; align-items: center; padding: 0 24px; font-size: 32px; color: #E8ECF1; }
+  .atras { width: 96px; height: 96px; border-radius: 50%; background: var(--tono); color: var(--txt); display: grid; place-items: center; font-size: 44px; flex: none; }
+  .campo { flex: 1; height: 88px; border-radius: 18px; border: 2px solid var(--sub); display: flex; align-items: center; padding: 0 24px; font-size: 32px; }
   .campo .cursor { width: 2px; height: 40px; background: var(--a); margin-left: 4px; animation: parpadeo 1s steps(1) infinite; }
   @keyframes parpadeo { 50% { opacity: 0; } }
   .sug { margin-top: 18px; }
   .sug div { display: flex; align-items: center; gap: 20px; padding: 18px 12px; border-radius: 20px; font-size: 30px; }
-  .sug div small { display: block; color: #9AA4B2; font-size: 22px; }
-  .sug div .ic { font-size: 40px; color: #9AA4B2; }
-  .sug div.res { background: #1f2530; outline: 3px solid transparent; }
-  .opcion { margin-top: 22px; border-radius: 28px; padding: 22px 26px; background: #1f2530; }
-  .opcion.sel { border: 4px solid var(--a); }
-  .opcion b { font-size: 44px; font-weight: 500; color: var(--a); } .opcion b + span { font-size: 32px; color: #C9D1DC; margin-left: 16px; }
-  .opcion div { color: #C9D1DC; font-size: 26px; }
+  .sug div small { display: block; color: var(--sub); font-size: 22px; }
+  .sug div .ic { font-size: 40px; color: var(--sub); }
+  .sug div.res { background: var(--card2); }
+  .opcion { margin-top: 22px; border-radius: 28px; padding: 22px 26px; background: var(--card2); border: 4px solid transparent; }
+  .opcion.sel { border-color: var(--a); }
+  .opcion b { font-size: 44px; font-weight: 500; } .opcion.sel b { color: var(--a); } .opcion b + span { font-size: 32px; color: var(--sub); margin-left: 16px; }
+  .opcion div { color: var(--sub); font-size: 26px; }
   .iniciar { position: absolute; left: 28px; right: 28px; bottom: 28px; height: 108px; border-radius: 54px; background: var(--a); color: #0b0d12; display: grid; place-items: center; font-size: 36px; font-weight: 500; }
 
   /* Navegación */
-  .maniobra { position: absolute; left: 28px; top: 22px; width: 620px; border-radius: 30px; background: #1b6e5f; padding: 22px 28px; display: flex; gap: 24px; align-items: center; z-index: 3; }
+  .maniobra { position: absolute; left: 28px; top: 22px; width: 620px; border-radius: 30px; background: color-mix(in srgb, var(--a) 42%, #0b1512); color: #fff; padding: 22px 28px; display: flex; gap: 24px; align-items: center; z-index: 3; }
   .maniobra .ic { font-size: 84px; flex: none; }
   .maniobra b { display: block; font-size: 44px; font-weight: 600; line-height: 1.1; }
-  .maniobra span { font-size: 28px; color: #d8f5ef; }
-  .eta { position: absolute; left: 28px; bottom: 22px; height: 110px; border-radius: 30px; background: #161A21; display: flex; align-items: center; padding: 0 24px; gap: 20px; z-index: 3; font-size: 28px; white-space: nowrap; }
+  .maniobra span { font-size: 28px; opacity: .85; }
+  .eta { position: absolute; left: 28px; bottom: 22px; border-radius: 30px; background: var(--card); display: flex; align-items: center; padding: 0 24px; gap: 20px; z-index: 3; font-size: 28px; white-space: nowrap; height: 110px; }
   .eta b { font-size: 40px; font-weight: 600; color: var(--a); }
-  .eta .terminar { margin-left: auto; background: #e05a5a; color: #fff; border-radius: 40px; padding: 18px 28px; font-size: 28px; }
-  .velnav { position: absolute; right: 26px; bottom: 22px; width: 170px; height: 170px; border-radius: 50%; background: #161A21; display: grid; place-items: center; text-align: center; z-index: 3; }
-  .velnav b { font-size: 70px; font-weight: 400; line-height: 1; display: block; } .velnav span { font-size: 24px; color: #9AA4B2; }
-  .sinred-btn { position: absolute; right: 26px; top: 22px; z-index: 3; border-radius: 40px; background: #161A21; border: 3px solid #f2b84b; color: #f6cc78; padding: 18px 28px; font-size: 28px; display: flex; gap: 14px; align-items: center; }
+  .eta .terminar { background: #e05a5a; color: #fff; border-radius: 40px; padding: 18px 28px; font-size: 28px; }
+  .casa { position: absolute; left: 28px; bottom: 150px; width: 104px; height: 104px; border-radius: 50%; background: var(--card); color: var(--txt); display: grid; place-items: center; font-size: 50px; z-index: 3; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .velnav { position: absolute; right: 26px; bottom: 22px; width: 170px; height: 170px; border-radius: 50%; background: var(--card); display: grid; place-items: center; text-align: center; z-index: 3; }
+  .velnav b { font-size: 70px; font-weight: 400; line-height: 1; display: block; } .velnav span { font-size: 24px; color: var(--sub); }
+  .sinred-btn { position: absolute; right: 26px; top: 22px; z-index: 3; border-radius: 40px; background: var(--card); border: 3px solid #f2b84b; color: #d89a20; padding: 18px 28px; font-size: 28px; display: flex; gap: 14px; align-items: center; }
   .sinred-btn .ic { font-size: 36px; }
   .sin-red .sinred-btn { border-color: var(--a); color: var(--a); }
   .insignia { position: absolute; right: 26px; top: 112px; z-index: 3; background: #2b2410; color: #f6cc78; border-radius: 22px; padding: 12px 20px; font-size: 24px; display: none; }
   .sin-red .insignia { display: block; }
-  .voz { position: absolute; left: 680px; top: 22px; max-width: 500px; z-index: 3; background: rgba(13,16,21,.92); border: 2px solid #2d3442; border-radius: 24px; padding: 14px 22px; font-size: 26px; display: none; }
+  .voz { position: absolute; left: 680px; top: 22px; max-width: 500px; z-index: 3; background: color-mix(in srgb, var(--card) 94%, transparent); border: 2px solid var(--linea); border-radius: 24px; padding: 14px 22px; font-size: 26px; display: none; }
   .voz.ver { display: block; }
   .voz::before { content: "🔊 "; }
 
   /* Listas: música y radio */
-  .riel { position: absolute; left: 72px; top: 0; bottom: 0; width: 148px; background: #141820; display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 20px; }
-  .riel .item { text-align: center; color: #9AA4B2; font-size: 22px; } .riel .item .ic { font-size: 44px; display: block; margin: 0 auto 4px; }
-  .riel .item.sel { color: #E8ECF1; } .riel .item.sel .ic { background: #3a3f4b; border-radius: 30px; padding: 6px 30px; width: auto; }
-  .lista { position: absolute; left: 250px; right: 30px; top: 18px; bottom: 150px; overflow: hidden; }
+  .riel { position: absolute; left: 72px; top: 0; bottom: 0; width: 148px; background: var(--card); display: flex; flex-direction: column; align-items: center; padding-top: 10px; gap: 20px; }
+  .riel .item { text-align: center; color: var(--sub); font-size: 22px; } .riel .item .ic { font-size: 44px; display: block; margin: 0 auto 4px; }
+  .riel .item.sel { color: var(--txt); } .riel .item.sel .ic { background: var(--tono); border-radius: 30px; padding: 6px 30px; width: auto; }
+  .lista { position: absolute; left: 250px; right: 30px; top: 18px; bottom: 150px; overflow-y: auto; scrollbar-width: none; }
+  .lista::-webkit-scrollbar { display: none; }
   .lista h2 { font-size: 52px; font-weight: 500; margin: 0; line-height: 1.1; }
-  .lista h2 + span { color: #9AA4B2; font-size: 28px; }
-  .fila { display: flex; align-items: center; gap: 22px; padding: 14px 6px; border-bottom: 1px solid #222833; font-size: 30px; }
-  .fila .cuad { width: 88px; height: 88px; border-radius: 12px; flex: none; }
-  .fila small { display: block; color: #9AA4B2; font-size: 23px; }
-  .fila .dur { margin-left: auto; color: #9AA4B2; font-size: 24px; }
-  .fila.sonando { color: var(--a); }
+  .lista h2 + span { color: var(--sub); font-size: 26px; }
+  .fila { display: flex; align-items: center; gap: 22px; padding: 12px 10px; border-bottom: 1px solid var(--linea); font-size: 30px; }
+  .fila .cuad { width: 84px; height: 84px; border-radius: 12px; flex: none; display: grid; place-items: center; font-size: 40px; background: var(--card2); }
+  .fila small { display: block; color: var(--sub); font-size: 23px; }
+  .fila .dur { margin-left: auto; color: var(--sub); font-size: 24px; }
+  .fila.sonando { color: var(--a); background: color-mix(in srgb, var(--a) 10%, transparent); border-radius: 16px; }
   .fila.sonando .dur::after { content: "  ♪"; color: var(--a); }
-  .mini { position: absolute; left: 250px; right: 30px; bottom: 18px; height: 120px; border-radius: 30px; background: #1b2029; display: flex; align-items: center; padding: 0 30px; gap: 20px; }
-  .mini .txt { font-size: 32px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mini .txt small { display: block; color: #9AA4B2; font-size: 24px; }
-  .mini .controles { gap: 40px; } .mini .redondo { width: 100px; height: 100px; background: var(--a); }
-  .pestanas { display: flex; gap: 120px; justify-content: center; font-size: 32px; color: #9AA4B2; margin: 6px 0 10px; }
+  .mini { position: absolute; left: 250px; right: 30px; bottom: 18px; height: 120px; border-radius: 30px; background: var(--card); display: flex; align-items: center; padding: 0 30px; gap: 20px; }
+  .mini .txt { font-size: 32px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mini .txt small { display: block; color: var(--sub); font-size: 24px; }
+  .mini .controles { gap: 40px; } .mini .redondo { width: 100px; height: 100px; }
+  .pestanas { display: flex; gap: 120px; justify-content: center; font-size: 32px; color: var(--sub); margin: 6px 0 10px; }
   .pestanas .sel { color: var(--a); border-bottom: 4px solid var(--a); padding-bottom: 6px; }
-  .cuenta { position: absolute; right: 40px; top: 30px; background: #2b2410; color: #f6cc78; border-radius: 20px; padding: 10px 18px; font-size: 22px; z-index: 4; display: none; }
+  .cuenta { position: absolute; right: 40px; top: 24px; background: #2b2410; color: #f6cc78; border-radius: 20px; padding: 10px 18px; font-size: 22px; z-index: 4; display: none; }
   .cuenta.ver { display: block; }
 
   /* Ajustes */
-  .menu-aj { position: absolute; left: 100px; top: 24px; width: 480px; }
-  .menu-aj .cab { margin-bottom: 18px; font-size: 52px; }
-  .op { display: flex; gap: 22px; align-items: center; padding: 16px 24px; border-radius: 28px; font-size: 31px; }
-  .op .ic { font-size: 40px; color: #9AA4B2; }
-  .op small { display: block; color: #9AA4B2; font-size: 21px; line-height: 1.2; }
-  .op.sel { background: #173a37; color: var(--a); } .op.sel .ic { color: var(--a); }
-  .det { position: absolute; left: 620px; right: 30px; top: 28px; bottom: 24px; }
-  .det h2 { font-size: 50px; font-weight: 500; margin: 0; line-height: 1.1; } .det h2 + span { color: #9AA4B2; font-size: 26px; }
-  .caja { background: #161A21; border-radius: 30px; padding: 26px 30px; margin-top: 22px; }
-  .caja h3 { color: var(--a); font-weight: 500; font-size: 32px; margin: 0 0 18px; }
-  .colores { display: flex; gap: 26px; }
-  .colores i { width: 84px; height: 84px; border-radius: 50%; display: block; border: 5px solid transparent; }
-  .colores i.sel { border-color: #fff; }
-  .entrada { height: 92px; border: 2px solid #6f7787; border-radius: 14px; display: flex; align-items: center; padding: 0 26px; font-size: 32px; margin-bottom: 18px; }
-  .logos { display: flex; gap: 20px; flex-wrap: wrap; }
-  .logos span { border: 2px solid #6f7787; border-radius: 40px; padding: 14px 26px; font-size: 28px; }
-  .logos span.sel { border-color: var(--a); color: var(--a); }
+  .menu-aj { position: absolute; left: 100px; top: 20px; width: 480px; }
+  .menu-aj .cab { margin-bottom: 8px; font-size: 52px; }
+  .op { display: flex; gap: 22px; align-items: center; padding: 11px 24px; border-radius: 28px; font-size: 29px; line-height: 1.2; }
+  .op .ic { font-size: 38px; color: var(--sub); flex: none; }
+  .op small { display: block; color: var(--sub); font-size: 20px; }
+  .op.sel { background: color-mix(in srgb, var(--a) 16%, transparent); color: var(--a); } .op.sel .ic { color: var(--a); }
+  .det { position: absolute; left: 620px; right: 30px; top: 28px; bottom: 20px; overflow-y: auto; scrollbar-width: none; }
+  .det::-webkit-scrollbar { display: none; }
+  .det h2 { font-size: 50px; font-weight: 500; margin: 0; line-height: 1.1; } .det h2 + span { color: var(--sub); font-size: 26px; }
+  .caja { background: var(--card); border-radius: 30px; padding: 24px 30px; margin-top: 20px; }
+  .caja h3 { color: var(--a); font-weight: 500; font-size: 32px; margin: 0 0 16px; }
+  .caja p { color: var(--sub); font-size: 25px; margin: 10px 0 0; line-height: 1.35; }
+  .chips { display: flex; gap: 16px; flex-wrap: wrap; }
+  .chips span { border: 2px solid var(--sub); border-radius: 18px; padding: 12px 24px; font-size: 27px; }
+  .chips span.sel { border-color: var(--a); background: color-mix(in srgb, var(--a) 18%, transparent); }
+  .colores { display: flex; gap: 20px; flex-wrap: wrap; }
+  .colores i { width: 74px; height: 74px; border-radius: 50%; display: block; border: 5px solid transparent; outline: 2px solid var(--linea); }
+  .colores i.sel { border-color: var(--txt); }
+  input.entrada { width: 100%; height: 88px; border: 2px solid var(--sub); border-radius: 14px; padding: 0 26px; font: 30px Inter, sans-serif; margin-bottom: 16px; background: transparent; color: var(--txt); }
+  input.entrada:focus { outline: none; border-color: var(--a); }
+  .marcas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .marcas span { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 22px; border: 3px solid transparent; font-size: 22px; background: var(--card2); }
+  .marcas span img { width: 74px; height: 74px; object-fit: contain; background: #fff; border-radius: 50%; padding: 8px; }
+  .marcas span.sel { border-color: var(--a); }
+  .interruptor { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 28px; padding: 8px 0; }
+  .interruptor small { display: block; color: var(--sub); font-size: 22px; }
+  .sw { width: 96px; height: 56px; border-radius: 28px; background: var(--tono); position: relative; flex: none; transition: background .2s; }
+  .sw::after { content: ""; position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .sw.on { background: var(--a); } .sw.on::after { left: 46px; }
+  .boton-c { display: inline-block; border: 2px solid var(--sub); border-radius: 40px; padding: 16px 30px; font-size: 27px; margin: 6px 10px 0 0; }
 
-  /* Ventana (Novedades) y avisos */
+  /* Ventanas y avisos */
   .velo { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 20; }
   .velo.ver { display: grid; place-items: center; }
-  .dialogo { width: 1060px; background: #161A21; border: 4px solid var(--a); border-radius: 40px; padding: 36px 44px; }
+  .dialogo { width: 1060px; background: var(--card); border: 4px solid var(--a); border-radius: 40px; padding: 36px 44px; }
+  .dialogo.chico { width: 760px; text-align: center; }
   .dialogo h2 { font-size: 42px; font-weight: 500; margin: 0 0 20px; }
   .dialogo li { font-size: 28px; margin: 0 0 12px; line-height: 1.35; }
+  .dialogo p { font-size: 28px; color: var(--sub); margin: 0 0 24px; }
+  .dialogo .botones-d { display: flex; gap: 20px; justify-content: center; }
+  .dialogo .botones-d span { flex: 1; height: 92px; border-radius: 46px; display: grid; place-items: center; font-size: 32px; background: var(--tono); }
+  .dialogo .botones-d span.rojo { background: #e05a5a; color: #fff; }
   .dialogo .iniciar { position: static; margin-top: 18px; height: 96px; }
-  .aviso { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); background: #2b3140; border-radius: 26px; padding: 18px 30px; font-size: 28px; z-index: 30; display: none; max-width: 1100px; text-align: center; }
+  .aviso { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); background: #2b3140; color: #fff; border-radius: 26px; padding: 18px 30px; font-size: 28px; z-index: 30; display: none; max-width: 1100px; text-align: center; }
   .aviso.ver { display: block; }
-  .llegada { position: absolute; inset: 0; display: none; place-items: center; z-index: 10; background: rgba(0,0,0,.55); }
-  .llegada.ver { display: grid; }
-  .llegada div { background: #161A21; border-radius: 40px; padding: 44px 60px; text-align: center; font-size: 40px; border: 4px solid var(--a); }
-  .llegada small { display: block; color: #9AA4B2; font-size: 28px; margin: 8px 0 24px; }
 
-  /* Resaltado del recorrido */
   .foco { outline: 6px solid #f2b84b; outline-offset: 6px; animation: latido 1.2s ease-in-out infinite; }
   @keyframes latido { 50% { outline-color: rgba(242,184,75,.25); } }
   @media (prefers-reduced-motion: reduce) { .foco, .campo .cursor { animation: none; } }
@@ -226,7 +265,7 @@
 
 <main class="contenedor">
   <h1>Prueba Cabina SV desde aquí</h1>
-  <p class="intro">Toca el tablero como si fuera tu teléfono en el carro. Sigue la guía de abajo o explora por tu cuenta.</p>
+  <p class="intro">Toca el tablero como si fuera tu teléfono en el carro. Sigue la guía de abajo o explora por tu cuenta. Sube el volumen: la música, la radio y la voz suenan.</p>
   <ul class="avisos">
     <li class="ojo">Demo: es una simulación de la app</li>
     <li>Las rutas sin internet funcionan solo en El Salvador</li>
@@ -240,42 +279,56 @@
       <section class="pantalla activa" id="p-inicio">
         <div class="arriba">
           <div class="hora"><span id="hora">7:54</span><small id="ampm">p. m.</small></div>
-          <div class="saludo"><span id="fecha">Sábado</span><br><span id="saludo">Buenas noches</span></div>
+          <div class="saludo"><span id="fecha">Domingo</span><br><span id="saludo">Buenas noches</span></div>
           <div class="iconos">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
-            <svg class="ic" viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-            <svg class="ic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.3 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1z"/></svg>
-            <span id="icono-red"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21l3.6-4.8A6 6 0 0 0 8.4 16.2zM1 9l2 2a12.7 12.7 0 0 1 18 0l2-2A15.6 15.6 0 0 0 1 9zm4 4l2 2a7 7 0 0 1 10 0l2-2a9.9 9.9 0 0 0-14 0z"/></svg></span>
-            <svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+            <span class="toca" id="i-volumen" title="Volumen"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></span>
+            <span class="toca num" id="i-notif" data-n="2" title="Notificaciones"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span>
+            <span class="toca" id="i-llamadas" title="Llamadas"><svg class="ic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.3 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1z"/></svg></span>
+            <span class="toca" id="i-red" title="Simular sin internet"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21l3.6-4.8A6 6 0 0 0 8.4 16.2zM1 9l2 2a12.7 12.7 0 0 1 18 0l2-2A15.6 15.6 0 0 0 1 9zm4 4l2 2a7 7 0 0 1 10 0l2-2a9.9 9.9 0 0 0-14 0z"/></svg></span>
+            <span class="toca" id="i-tema" title="Tema claro u oscuro"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></span>
+            <span class="toca" data-ir="ajustes" data-abrir="inicio" title="Pantalla de inicio"><svg class="ic" viewBox="0 0 24 24"><path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg></span>
+            <span class="toca" data-ir="ajustes" title="Ajustes"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17v2h6v-2zM3 5v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm14 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"/></svg></span>
           </div>
         </div>
         <div class="gad carro"><div class="avatar" id="avatar">MC</div><span id="nombre-carro">Mi carro</span></div>
         <div class="gad radio-g">
-          <div class="tit"><svg class="ic" viewBox="0 0 24 24"><path d="M3.2 6.2 15.5 1.8l.7 1.9L8.4 6.5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7.4c0-.5.1-1 .2-1.2zM7 13a2 2 0 1 0 0 .1zm12-3H5v1h14z"/></svg>Radio</div>
+          <div class="tit"><svg class="ic" viewBox="0 0 24 24"><path d="M3.2 6.2 15.5 1.8l.7 1.9L8.4 6.5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7.4c0-.5.1-1 .2-1.2zM7 13a2 2 0 1 0 0 .1zm12-3H5v1h14z"/></svg>Radio
+            <svg class="ic lista-ic toca" data-ir="radio" id="g-radio-lista" viewBox="0 0 24 24"><path d="M3 13h2v-2H3zm0 4h2v-2H3zm0-8h2V7H3zm4 4h14v-2H7zm0 4h14v-2H7zM7 7v2h14V7z"/></svg></div>
           <div class="est" id="g-emisora">Radio Ejemplo 98.5</div>
-          <div class="sub">Toca ▶ para escucharla</div>
-          <div class="redondo toca" data-ir="radio" id="g-radio"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          <div class="sub" id="g-emisora-sub">Toca ▶ para escucharla</div>
+          <div class="redondo toca" data-accion="radio" id="g-radio"><svg class="ic icono-radio" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
         </div>
-        <div class="gad mapa-g">
-          <div class="buscador toca" id="g-buscar"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>¿A dónde vamos?</div>
-          <svg class="mapa" viewBox="430 0 520 363" preserveAspectRatio="xMidYMid slice" id="mapa-inicio"></svg>
+        <div class="gad mapa-g" id="g-mapa">
+          <div class="buscador toca" id="g-buscar"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><span id="buscador-txt">¿A dónde vamos?</span></div>
+          <svg class="mapa toca" viewBox="430 0 520 363" preserveAspectRatio="xMidYMid slice" id="mapa-inicio"></svg>
+          <div class="chip-nav toca" id="chip-nav">Volver a la ruta</div>
         </div>
         <div class="gad musica-g">
-          <div class="portada"><div class="abrir toca" data-ir="musica" id="g-musica"><svg class="ic" viewBox="0 0 24 24"><path d="M20 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-2 5h-3v5.5a2.5 2.5 0 1 1-1-2V5h4zM4 6H2v14a2 2 0 0 0 2 2h14v-2H4z"/></svg></div></div>
+          <div class="portada" id="g-portada"><div class="abrir toca" data-ir="musica" id="g-musica"><svg class="ic" viewBox="0 0 24 24"><path d="M20 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-2 5h-3v5.5a2.5 2.5 0 1 1-1-2V5h4zM4 6H2v14a2 2 0 0 0 2 2h14v-2H4z"/></svg></div></div>
           <div class="can" id="g-can">Canción de ejemplo</div>
-          <div class="art">Artista · Cabina SV</div>
+          <div class="art" id="g-art">Artista · Cabina SV</div>
           <div class="barra-p"><i class="prog"></i></div>
-          <div class="t"><span class="tiempo">0:00</span> / 3:04</div>
+          <div class="t"><span class="tiempo">0:00</span> / <span class="total">3:04</span></div>
           <div class="controles">
             <svg class="ic toca" data-accion="ant" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
             <div class="redondo toca" data-accion="play"><svg class="ic icono-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
             <svg class="ic toca" data-accion="sig" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zm10-12v12h2V6z"/></svg>
           </div>
         </div>
+        <div class="gad llamadas-g">
+          <h3><svg class="ic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.3 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1z"/></svg>Llamadas</h3>
+          <div class="contactos"></div>
+        </div>
         <div class="gad abajo vel"><b id="vel-inicio">0</b> km/h</div>
-        <div class="gad abajo bt"><svg class="ic" viewBox="0 0 24 24"><path d="M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z"/></svg><span>Bluetooth<small>Sin conectar</small></span></div>
+        <div class="gad abajo bt toca" id="g-bt"><svg class="ic" viewBox="0 0 24 24"><path d="M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z"/></svg><span>Bluetooth<small id="bt-estado">Sin conectar</small></span></div>
         <div class="gad abajo ajus toca" data-ir="ajustes" id="g-ajustes"><svg class="ic" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.7a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>Ajustes</div>
         <div class="gad abajo apps toca" id="g-apps"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>Apps</div>
+
+        <div class="emergente" id="panel-notif"><h3>Notificaciones</h3>
+          <div class="contacto"><i>💬</i><span>Mensaje de ejemplo<br><small style="color:var(--sub);font-size:22px">«Ya voy en camino»</small></span></div>
+          <div class="contacto"><i>📅</i><span>Recordatorio<br><small style="color:var(--sub);font-size:22px">Cambio de aceite el sábado</small></span></div>
+          <div class="nota-p">Se cierra solo a los 8 segundos sin tocarlo.</div></div>
+        <div class="emergente" id="panel-llamadas"><h3>Llamadas</h3><div class="contactos"></div><div class="nota-p">Se cierra solo a los 8 segundos sin tocarlo.</div></div>
       </section>
 
       <!-- ===== BUSCAR Y RUTA ===== -->
@@ -287,13 +340,13 @@
             <div class="campo"><span id="texto-busqueda"></span><span class="cursor"></span></div>
           </div>
           <div class="sug" id="sugerencias">
-            <div class="res toca" data-destino="libertad" id="s-libertad"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Puerto de La Libertad<small>La Libertad, El Salvador</small></span></div>
-            <div class="toca" data-destino="libertad"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Malecón de La Libertad<small>La Libertad, El Salvador</small></span></div>
-            <div class="toca" data-destino="libertad"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Playa El Tunco<small>Tamanique, La Libertad</small></span></div>
+            <div class="res toca" data-destino="Puerto de La Libertad" id="s-libertad"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Puerto de La Libertad<small>La Libertad, El Salvador</small></span></div>
+            <div class="toca" data-destino="Malecón de La Libertad"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Malecón de La Libertad<small>La Libertad, El Salvador</small></span></div>
+            <div class="toca" data-destino="Playa El Tunco"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Playa El Tunco<small>Tamanique, La Libertad</small></span></div>
           </div>
           <div id="opciones" style="display:none">
-            <div class="opcion sel"><b>45 min</b><span>34.2 km</span><div>Por CA-4 · Más rápida</div></div>
-            <div class="opcion"><b style="color:#E8ECF1">58 min</b><span>41.0 km</span><div>Por Comasagua</div></div>
+            <div class="opcion sel toca" data-op="0"><b>45 min</b><span>34.2 km</span><div>Por CA-4 · Más rápida</div></div>
+            <div class="opcion toca" data-op="1"><b>58 min</b><span>41.0 km</span><div>Por Comasagua</div></div>
             <div class="iniciar toca" id="b-iniciar">Iniciar navegación</div>
           </div>
         </div>
@@ -304,11 +357,11 @@
         <svg class="mapa" viewBox="-230 43 1324 600" preserveAspectRatio="xMidYMid slice" id="mapa-nav"></svg>
         <div class="maniobra"><svg class="ic" id="flecha" viewBox="0 0 24 24"><path d="M12 4 6 10h4v10h4V10h4z"/></svg><div><b id="man-txt">Sigue recto</b><span id="man-dist">por CA-4</span></div></div>
         <div class="voz" id="voz"></div>
-        <div class="sinred-btn toca" id="b-sinred"><svg class="ic" viewBox="0 0 24 24"><path d="M23 9A15.6 15.6 0 0 0 6.2 5.5l2.4 2.4A12.7 12.7 0 0 1 21 11zM2.8 2.8 1.4 4.2l2.9 2.9A15.5 15.5 0 0 0 1 9l2 2a12.7 12.7 0 0 1 3.4-2.2l2.3 2.3A10 10 0 0 0 5 13l2 2a7 7 0 0 1 3.6-1.9l2.6 2.6L12 21l1.6-2.1 6.2 6.2 1.4-1.4z"/></svg><span id="sinred-txt">Simular sin internet</span></div>
+        <div class="sinred-btn toca" id="b-sinred"><svg class="ic" viewBox="0 0 24 24"><path d="M23 9A15.6 15.6 0 0 0 6.2 5.5l2.4 2.4A12.7 12.7 0 0 1 21 11zM2.8 2.8 1.4 4.2l2.9 2.9A15.5 15.5 0 0 0 1 9l2 2a12.7 12.7 0 0 1 3.4-2.2l2.3 2.3A10 10 0 0 0 5 13l2 2a7 7 0 0 1 3.6-1.9l2.6 2.6L12 21l1.6-2.1 6.2 6.2 1.4-1.4z"/></svg><span class="sinred-txt">Simular sin internet</span></div>
         <div class="insignia">Sin internet · Ruta y mapa desde tu teléfono</div>
-        <div class="eta"><b id="eta-min">45 min</b><span id="eta-km">34 km</span><span id="eta-hora" style="color:#9AA4B2">Llega 8:39</span><div class="terminar toca" id="b-terminar">Terminar</div></div>
+        <div class="casa toca" id="b-casa" title="Ir al inicio (la navegación sigue)"><svg class="ic" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+        <div class="eta"><b id="eta-min">45 min</b><span id="eta-km">34 km</span><span id="eta-hora" style="color:var(--sub)">Llega 8:39</span><div class="terminar toca" id="b-terminar">Terminar</div></div>
         <div class="velnav"><div><b id="vel-nav">0</b><span>km/h</span></div></div>
-        <div class="llegada" id="llegada"><div>🏁 Llegaste a tu destino<small>Puerto de La Libertad</small><div class="iniciar toca" data-ir="inicio" style="position:static;height:90px;padding:0 50px">Volver al inicio</div></div></div>
       </section>
 
       <!-- ===== MÚSICA ===== -->
@@ -326,7 +379,7 @@
         </div>
         <div class="cuenta" id="cuenta-m"></div>
         <div class="mini">
-          <div class="txt"><span class="mini-can">Canción de ejemplo</span><small>Artista · Cabina SV</small></div>
+          <div class="txt"><span class="mini-can">Canción de ejemplo</span><small class="mini-art">Artista · Cabina SV</small></div>
           <div class="controles">
             <svg class="ic toca" data-accion="ant" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
             <div class="redondo toca" data-accion="play"><svg class="ic icono-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
@@ -346,7 +399,7 @@
         </div>
         <div class="cuenta" id="cuenta-r"></div>
         <div class="mini">
-          <div class="txt"><span class="mini-radio">Radio Ejemplo 98.5</span><small>En vivo · necesita internet</small></div>
+          <div class="txt"><span class="mini-radio">Radio Ejemplo 98.5</span><small>En vivo · usa internet</small></div>
           <div class="controles"><div class="redondo toca" data-accion="radio"><svg class="ic icono-radio" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
         </div>
       </section>
@@ -355,15 +408,12 @@
       <section class="pantalla" id="p-ajustes">
         <div class="menu-aj">
           <div class="cab"><div class="atras toca" data-ir="inicio"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></div>Ajustes</div>
-          <div class="op sel toca" data-aj="perfil"><svg class="ic" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg><span>Perfil<small>Tu nombre, el de tu carro y su logo</small></span></div>
-          <div class="op toca" data-aj="apariencia"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18 1.5 1.5 0 0 0 1.1-2.5 1.5 1.5 0 0 1 1.1-2.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM6.5 12A1.5 1.5 0 1 1 8 10.5 1.5 1.5 0 0 1 6.5 12zm3-4A1.5 1.5 0 1 1 11 6.5 1.5 1.5 0 0 1 9.5 8zm5 0A1.5 1.5 0 1 1 16 6.5 1.5 1.5 0 0 1 14.5 8zm3 4a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5z"/></svg><span>Apariencia<small>Tema y color del tablero</small></span></div>
-          <div class="op toca" data-aj="navegacion"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg><span>Navegación<small>Voz y rutas sin internet</small></span></div>
-          <div class="op toca" data-aj="acerca" id="o-acerca"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg><span>Acerca de<small>Novedades, versión y créditos</small></span></div>
+          <div id="categorias"></div>
         </div>
         <div class="det" id="detalle"></div>
       </section>
 
-      <div class="velo" id="velo"><div class="dialogo">
+      <div class="velo" id="velo-novedades"><div class="dialogo">
         <h2>Novedades de la versión 1.1.0</h2>
         <ul>
           <li>Aviso de nueva versión: la app te pide actualizarla desde Play Store (nunca en medio de una ruta ni sin internet).</li>
@@ -373,18 +423,23 @@
         </ul>
         <div class="iniciar toca" id="b-entendido">Entendido</div>
       </div></div>
+      <div class="velo" id="velo-terminar"><div class="dialogo chico">
+        <h2 id="terminar-tit">¿Terminar la navegación?</h2>
+        <p id="terminar-txt">La guía por voz se detiene.</p>
+        <div class="botones-d"><span class="toca" id="b-seguir">Seguir</span><span class="toca rojo" id="b-confirmar">Terminar</span></div>
+      </div></div>
       <div class="aviso" id="aviso"></div>
     </div>
   </div>
   <p class="girar">📱 Gira tu teléfono o toca «Pantalla completa» para verla más grande.</p>
 
   <div class="guia" id="guia" aria-live="polite">
-    <span class="paso" id="guia-paso">Paso 1 de 10</span>
+    <span class="paso" id="guia-paso">Paso 1</span>
     <p id="guia-txt"></p>
     <div class="acciones">
       <button class="btn principal" id="guia-sig">Siguiente</button>
       <button class="btn" id="guia-completa">⛶ Pantalla completa</button>
-      <button class="btn" id="guia-voz" aria-pressed="true">🔊 Voz: sí</button>
+      <button class="btn" id="guia-voz" aria-pressed="true">🔊 Sonido: sí</button>
       <button class="btn" id="guia-reiniciar">Empezar de nuevo</button>
     </div>
   </div>
@@ -404,7 +459,7 @@
     </div>
   </div>
 </main>
-<footer><div class="contenedor">© 2026 Rafael Aguilar · Hecho en El Salvador · Esta demo es una simulación: los mapas, canciones y emisoras son de ejemplo. · <a href="mailto:cabinasv.oficial@gmail.com">cabinasv.oficial@gmail.com</a></div></footer>
+<footer><div class="contenedor">© 2026 Rafael Aguilar · Hecho en El Salvador · Esta demo es una simulación: el mapa, las canciones, las emisoras y los contactos son de ejemplo y la música se genera en tu navegador. Logos de marcas: car-logos-dataset. · <a href="mailto:cabinasv.oficial@gmail.com">cabinasv.oficial@gmail.com</a></div></footer>
 <div class="franja"></div>
 
 <script>
@@ -413,36 +468,94 @@
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = $('#escenario'), marco = $('#marco');
 
-  // ---------- Escala: el tablero se dibuja a 1600 x 725 y se ajusta al ancho
+  // ================= Escala =================
   const ajustar = () => {
     const k = Math.min(marco.clientWidth / 1600, marco.clientHeight / 725);
-    const x = (marco.clientWidth - 1600 * k) / 2, y = (marco.clientHeight - 725 * k) / 2;
-    esc.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
+    esc.style.transform = `translate(${(marco.clientWidth - 1600 * k) / 2}px, ${(marco.clientHeight - 725 * k) / 2}px) scale(${k})`;
   };
-  // Pantalla completa y horizontal (en teléfonos que lo permiten)
-  $('#guia-completa').onclick = async () => {
-    try {
-      if (document.fullscreenElement) { await document.exitFullscreen(); return; }
-      await (marco.requestFullscreen || marco.webkitRequestFullscreen).call(marco);
-      try { await screen.orientation.lock('landscape'); } catch (e) {}
-    } catch (e) { aviso('Tu navegador no permite pantalla completa. Gira el teléfono para verla más grande.'); }
-  };
-  document.addEventListener('fullscreenchange', () => { $('#guia-completa').textContent = document.fullscreenElement ? '✕ Salir de pantalla completa' : '⛶ Pantalla completa'; ajustar(); });
   new ResizeObserver(ajustar).observe(marco); ajustar();
 
-  // ---------- Mapa dibujado (de ejemplo, zona de San Salvador a La Libertad)
+  const aviso = (t, ms = 3500) => { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), ms); };
+
+  // ================= Sonido: música generada en el navegador =================
+  const Sonido = {
+    ctx: null, salida: null, timer: null, estilo: null, paso: 0, prox: 0, ruido: null, estatica: null, silencio: false,
+    abrir() {
+      if (this.ctx) { this.ctx.resume(); return true; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      this.ctx = new AC(); this.salida = this.ctx.createGain(); this.salida.gain.value = this.silencio ? 0 : 0.22; this.salida.connect(this.ctx.destination);
+      const b = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      this.ruido = b; return true;
+    },
+    volumen(v, t = 0.25) { if (!this.ctx) return; const g = this.salida.gain; g.cancelScheduledValues(this.ctx.currentTime); g.setTargetAtTime(this.silencio ? 0 : v, this.ctx.currentTime, t / 3); },
+    tocar(estilo) {
+      if (!this.abrir()) return; this.parar(); this.estilo = estilo; this.paso = 0; this.prox = this.ctx.currentTime + 0.06;
+      if (estilo.estatica) {
+        const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+        s.buffer = this.ruido; s.loop = true; f.type = 'bandpass'; f.frequency.value = 3000; g.gain.value = 0.012;
+        s.connect(f).connect(g).connect(this.salida); s.start(); this.estatica = s;
+      }
+      this.timer = setInterval(() => this.programar(), 25);
+    },
+    parar() { clearInterval(this.timer); this.timer = null; if (this.estatica) { try { this.estatica.stop(); } catch (e) {} this.estatica = null; } },
+    programar() {
+      const dur = 60 / this.estilo.bpm / 2;
+      while (this.prox < this.ctx.currentTime + 0.12) { this.nota(this.paso, this.prox, dur); this.prox += dur; this.paso++; }
+    },
+    hz: n => 440 * Math.pow(2, (n - 69) / 12),
+    tono(tipo, n, t, d, vol, filtro) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = tipo; o.frequency.value = this.hz(n);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      let ult = o; if (filtro) { const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filtro; o.connect(f); ult = f; }
+      ult.connect(g).connect(this.salida); o.start(t); o.stop(t + d + 0.05);
+    },
+    bombo(t) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+      g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); o.connect(g).connect(this.salida); o.start(t); o.stop(t + 0.2); },
+    platillo(t, v) { const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); s.buffer = this.ruido; f.type = 'highpass'; f.frequency.value = 7000;
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); s.connect(f).connect(g).connect(this.salida); s.start(t, Math.random() * 0.5); s.stop(t + 0.06); },
+    nota(i, t, dur) {
+      const e = this.estilo, compas = Math.floor(i / 8) % e.prog.length, base = e.raiz + e.prog[compas], p = i % 8;
+      const tercera = e.menor ? 3 : 4;
+      if (p === 0) [0, tercera, 7].forEach(x => this.tono('sawtooth', base + 12 + x, t, dur * 8, 0.035, 1100));
+      if (e.bajo.includes(p)) this.tono('triangle', base - 12, t, dur * 1.8, 0.32);
+      if (e.bombo.includes(p)) this.bombo(t);
+      if (e.platillo && p % 2 === 1) this.platillo(t, 0.05);
+      const m = e.melodia[i % e.melodia.length];
+      if (m !== null) { const esc5 = e.menor ? [0, 3, 5, 7, 10, 12, 15] : [0, 2, 4, 7, 9, 12, 14]; this.tono(e.timbre, base + 24 + esc5[m], t, dur * 1.6, 0.07); }
+    },
+  };
+  const semilla = n => () => (n = (n * 9301 + 49297) % 233280) / 233280;
+  const melodia = (s, densidad) => { const r = semilla(s); return Array.from({ length: 32 }, () => r() < densidad ? Math.floor(r() * 7) : null); };
+  const estilo = (bpm, raiz, menor, prog, s, extra = {}) => ({ bpm, raiz, menor, prog, melodia: melodia(s, extra.densidad ?? 0.55), timbre: extra.timbre || 'triangle',
+    bajo: extra.bajo || [0, 4], bombo: extra.bombo ?? [0, 4], platillo: extra.platillo ?? true, estatica: !!extra.estatica });
+
+  // ================= Voz (baja la música mientras habla, como en la app) =================
+  let conSonido = true;
+  const hablar = (t, burbuja = true) => {
+    if (burbuja) { const v = $('#voz'); v.textContent = t; v.classList.add('ver'); clearTimeout(hablar.t); hablar.t = setTimeout(() => v.classList.remove('ver'), 5000); }
+    if (!conSonido || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-MX'; u.rate = 1.05;
+      u.onstart = () => Sonido.volumen(0.05); u.onend = u.onerror = () => Sonido.volumen(0.22);
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+
+  // ================= Mapa dibujado (ejemplo: San Salvador → La Libertad) =================
   const RUTA = 'M700 150 C 670 165 640 180 615 205 C 600 222 598 250 600 285 C 603 320 596 345 590 375 C 582 415 572 455 560 500';
   const mapaSVG = `
     <rect class="mar" x="-400" y="-100" width="1900" height="900"/>
     <path class="tierra" d="M-400 -100H1500V470 C1100 480 1000 490 900 488 C800 486 700 492 620 505 C560 512 500 520 420 525 C340 530 260 545 150 555 C90 560 40 565 0 570 C-150 580 -300 590 -400 600Z"/>
     <path class="relieve" d="M380 300 C420 260 480 250 520 280 C560 310 540 360 500 380 C450 400 380 380 370 340Z"/>
     <path class="relieve" d="M760 230 C800 200 860 210 880 250 C900 290 860 330 810 320 C770 310 740 270 760 230Z"/>
-    <path class="via grande" d="M-400 230 C-200 215 0 205 150 200 C260 190 380 185 520 190 C590 192 640 175 700 150 C780 120 880 120 1000 110"/>
-    <path class="via grande" d="M-400 590 C-200 570 0 550 100 540 C220 530 330 522 420 520 C480 516 520 508 560 500 C640 492 760 485 900 482 C980 480 1060 476 1150 472"/>
     <path class="via" d="M520 190 C500 250 470 300 430 350 C415 380 420 450 420 520"/>
     <path class="via" d="M700 150 C720 200 760 250 800 300 C840 360 860 420 880 482"/>
     <path class="via" d="M700 150 C700 110 710 80 730 50"/>
     <path class="via" d="M600 285 C650 290 700 300 760 296"/>
+    <path class="via grande" d="M-400 230 C-200 215 0 205 150 200 C260 190 380 185 520 190 C590 192 640 175 700 150 C780 120 880 120 1000 110"/>
+    <path class="via grande" d="M-400 590 C-200 570 0 550 100 540 C220 530 330 522 420 520 C480 516 520 508 560 500 C640 492 760 485 900 482 C980 480 1060 476 1150 472"/>
+    <path class="via grande" d="${RUTA}"/>
     <text class="lugar" x="712" y="140">San Salvador</text>
     <text class="lugar peq" x="420" y="178">Santa Tecla</text>
     <text class="lugar peq" x="626" y="225">Antiguo Cuscatlán</text>
@@ -452,157 +565,206 @@
     <text class="lugar peq" x="372" y="508">El Tunco</text>
     <text class="lugar peq" x="820" y="312">San Marcos</text>
     <text class="lugar peq" x="930" y="100">Soyapango</text>`;
-  const flechaAuto = '<g id="auto"><circle r="26" fill="#fff"/><path d="M0 -15 L12 13 L0 6 L-12 13Z" fill="#3B7DE8"/></g>';
-  $('#mapa-inicio').innerHTML = mapaSVG + '<g transform="translate(690 190)"><circle r="40" fill="rgba(74,155,240,.18)"/><circle r="26" fill="#fff"/><path d="M0 -15 L12 13 L0 6 L-12 13Z" fill="#3B7DE8"/></g>';
+  const auto = id => `<g id="${id}"><circle r="40" fill="rgba(59,125,232,.18)"/><circle r="26" fill="#fff"/><path d="M0 -15 L12 13 L0 6 L-12 13Z" fill="#3B7DE8"/></g>`;
+  const rutaCapas = cls => `<path class="ruta-borde ${cls}" d="${RUTA}"/><path class="ruta ${cls}" d="${RUTA}"/><path class="hecha ${cls}" d="${RUTA}"/><g class="${cls}" transform="translate(560 500)"><circle r="16" fill="#e05a5a" stroke="#fff" stroke-width="5"/></g>`;
+  $('#mapa-inicio').innerHTML = mapaSVG + rutaCapas('ruta-mini') + auto('auto-ini');
   $('#mapa-buscar').innerHTML = mapaSVG;
-  $('#mapa-nav').innerHTML = mapaSVG + `<path class="ruta-borde" d="${RUTA}"/><path class="ruta" id="ruta" d="${RUTA}"/><path class="hecha" id="hecha" d="${RUTA}"/>` + flechaAuto +
-    '<g transform="translate(560 500)"><circle r="16" fill="#e05a5a" stroke="#fff" stroke-width="5"/></g>';
+  $('#mapa-nav').innerHTML = mapaSVG + rutaCapas('') + auto('auto-nav');
+  $('#auto-ini').setAttribute('transform', 'translate(690 190)');
 
-  // ---------- Reloj
+  // ================= Reloj y saludo =================
+  let nombre = '';
   const reloj = () => {
     const d = new Date(), h = d.getHours();
     $('#hora').textContent = `${(h % 12) || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
     $('#ampm').textContent = h < 12 ? 'a. m.' : 'p. m.';
     $('#fecha').textContent = d.toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
-    $('#saludo').textContent = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+    $('#saludo').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + (nombre ? `, ${nombre}` : '');
   };
   reloj(); setInterval(reloj, 15000);
 
-  // ---------- Voz (síntesis del navegador; se puede apagar)
-  let conVoz = true;
-  const hablar = t => {
-    const v = $('#voz'); v.textContent = t; v.classList.add('ver');
-    clearTimeout(hablar.t); hablar.t = setTimeout(() => v.classList.remove('ver'), 5000);
-    if (!conVoz || !('speechSynthesis' in window)) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-MX'; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {}
+  // ================= Tema y color (igual que en la app) =================
+  const ACENTOS = [['#3DD6C3', 'Turquesa'], ['#5AA9FF', 'Azul'], ['#FF9F45', 'Naranja'], ['#B59CFF', 'Morado'],
+    ['#FF5C7A', 'Rosa'], ['#7BE07B', 'Verde'], ['#FFD84D', 'Amarillo'], ['#4DE1FF', 'Celeste']];
+  let acento = 0, tema = 'Automático';
+  const aplicarTema = () => {
+    const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+    const oscuro = tema === 'Oscuro' || (tema === 'Automático' && (h >= 17.5 || h < 6));
+    esc.classList.toggle('claro', !oscuro);
   };
-  const aviso = (t, ms = 3500) => { const a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), ms); };
+  aplicarTema(); setInterval(aplicarTema, 60000);
+  $('#i-tema').onclick = () => { tema = esc.classList.contains('claro') ? 'Oscuro' : 'Claro'; aplicarTema(); aviso(`Tema ${tema.toLowerCase()}. En Ajustes > Apariencia también está «Automático».`); };
 
-  // ---------- Pantallas
-  let actual = 'inicio';
-  const ir = p => {
-    if (actual === 'nav' && p !== 'nav') pararViaje();
+  // ================= Pantallas =================
+  let actual = 'inicio', navegando = false;
+  const ir = (p, extra) => {
     $$('.pantalla').forEach(s => s.classList.toggle('activa', s.id === 'p-' + p));
+    $$('.emergente').forEach(e => e.classList.remove('ver'));
     actual = p;
     if (p === 'buscar') abrirBuscar();
+    if (p === 'musica') abrirMusica();
     if (p === 'musica' || p === 'radio') iniciarCuenta(); else pararCuenta();
-    if (p === 'ajustes') verAjuste('perfil');
+    if (p === 'ajustes') verAjuste(extra || 'perfil');
     evento('pantalla:' + p);
   };
-  esc.addEventListener('click', e => {
-    const t = e.target.closest('[data-ir]'); if (t) { ir(t.dataset.ir); return; }
-  });
-  $('#g-buscar').onclick = () => ir('buscar');
-  $('#g-apps').onclick = () => aviso('Aquí abres tus apps favoritas sin salir del tablero.');
+  esc.addEventListener('click', e => { const t = e.target.closest('[data-ir]'); if (t) ir(t.dataset.ir, t.dataset.abrir); });
+  $('#g-buscar').onclick = e => { e.stopPropagation(); navegando ? ir('nav') : ir('buscar'); };
+  $('#mapa-inicio').onclick = $('#chip-nav').onclick = () => { navegando ? ir('nav') : ir('buscar'); };
+  $('#g-apps').onclick = () => aviso('Aquí abres tus apps favoritas (Waze, Spotify, WhatsApp…) sin salir del tablero.');
 
-  // ---------- Buscar destino
-  let escribiendo;
+  // Paneles de la barra: se cierran solos a los 8 s sin tocarlos
+  const cerrarPanel = p => { clearTimeout(cerrarPanel.t); cerrarPanel.t = setTimeout(() => p.classList.remove('ver'), 8000); };
+  const panel = id => { const p = $(id), abierto = p.classList.contains('ver'); $$('.emergente').forEach(e => e.classList.remove('ver')); if (abierto) return; p.classList.add('ver'); cerrarPanel(p); };
+  $('#i-notif').onclick = () => panel('#panel-notif');
+  $('#i-llamadas').onclick = () => panel('#panel-llamadas');
+  $$('.emergente').forEach(p => p.addEventListener('pointerdown', () => cerrarPanel(p)));
+  const CONTACTOS = [['M', 'Mamá'], ['C', 'Casa'], ['T', 'Taller']];
+  $$('.contactos').forEach(c => c.innerHTML = CONTACTOS.map(([i, n]) => `<div class="contacto toca" data-llamar="${n}"><i>${i}</i>${n}<svg class="ic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.3 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1z"/></svg></div>`).join(''));
+  esc.addEventListener('click', e => { const c = e.target.closest('[data-llamar]'); if (c) aviso(`En la app llamas a «${c.dataset.llamar}» con un toque. En la demo no se hacen llamadas.`); });
+
+  // ================= Sin internet (global) =================
+  let sinRed = false;
+  const ponerSinRed = v => {
+    sinRed = v; esc.classList.toggle('sin-red', v); $('#i-red').classList.toggle('apagado', v);
+    $$('.sinred-txt').forEach(t => t.textContent = v ? 'Volver a tener internet' : 'Simular sin internet');
+    if (v && radioSonando) { pararRadio(); aviso('Sin internet, la radio por internet se detiene. Tu música del teléfono sigue funcionando.', 4500); }
+  };
+  $('#i-red').onclick = () => { ponerSinRed(!sinRed); aviso(sinRed ? 'Sin internet: el mapa, la búsqueda y las rutas de El Salvador siguen funcionando desde tu teléfono.' : 'Volvió el internet.', 4500); };
+  $('#b-sinred').onclick = () => {
+    ponerSinRed(!sinRed);
+    if (sinRed) { hablar('Sin internet. Sigo con la ruta y el mapa guardados en tu teléfono.'); evento('sinred'); } else hablar('Volvió el internet.');
+  };
+
+  // ================= Buscar destino =================
+  let escribiendo, destino = 'Puerto de La Libertad';
   function abrirBuscar() {
     $('#sugerencias').style.display = ''; $('#opciones').style.display = 'none';
-    const txt = 'Puerto de La Lib'; let i = 0; $('#texto-busqueda').textContent = '';
+    const txt = 'La Libert'; let i = 0; $('#texto-busqueda').textContent = '';
     clearInterval(escribiendo);
-    escribiendo = setInterval(() => { $('#texto-busqueda').textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(escribiendo); }, 70);
+    escribiendo = setInterval(() => { $('#texto-busqueda').textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(escribiendo); }, 80);
   }
   $$('[data-destino]').forEach(d => d.onclick = () => {
-    clearInterval(escribiendo); $('#texto-busqueda').textContent = d.querySelector('span').firstChild.textContent;
-    $('#sugerencias').style.display = 'none'; $('#opciones').style.display = '';
-    evento('destino');
+    clearInterval(escribiendo); destino = d.dataset.destino; $('#texto-busqueda').textContent = destino;
+    $('#sugerencias').style.display = 'none'; $('#opciones').style.display = ''; evento('destino');
   });
-  $('#b-iniciar').onclick = () => { ir('nav'); iniciarViaje(); evento('iniciar'); };
+  $$('[data-op]').forEach(o => o.onclick = () => $$('[data-op]').forEach(x => x.classList.toggle('sel', x === o)));
+  $('#b-iniciar').onclick = () => { iniciarViaje(); ir('nav'); evento('iniciar'); };
 
-  // ---------- Viaje simulado
+  // ================= Viaje simulado (sigue aunque vuelvas al inicio) =================
   const PASOS = [
-    { f: 0.00, flecha: 'M12 4 6 10h4v10h4V10h4z', man: 'Sigue recto', dist: 'por Bulevar hacia el sur', voz: 'Ruta iniciada. Sigue recto unos 2 kilómetros.' },
+    { f: 0.00, flecha: 'M12 4 6 10h4v10h4V10h4z', man: 'Sigue recto', dist: 'unos 2 km', voz: 'Ruta iniciada. Sigue recto unos 2 kilómetros.' },
     { f: 0.12, flecha: 'M6.8 11l1.6 1.6L7 14l-4-4 4-4 1.4 1.4L6.8 9H15a5 5 0 0 1 5 5v6h-2v-6a3 3 0 0 0-3-3z', man: 'En 500 m, gira a la izquierda', dist: 'hacia CA-4, Carretera al Puerto', voz: 'En 500 metros, gira a la izquierda hacia la Carretera al Puerto de La Libertad.' },
     { f: 0.30, flecha: 'M12 4 6 10h4v10h4V10h4z', man: 'Continúa por CA-4', dist: 'durante 18 km', voz: 'Continúa por CA-4 durante 18 kilómetros.' },
     { f: 0.78, flecha: 'M12 6a5 5 0 1 0 5 5h2a7 7 0 1 1-7-7V2l4 3-4 3z', man: 'En la rotonda, 2.ª salida', dist: 'hacia La Libertad', voz: 'En la rotonda, toma la segunda salida hacia La Libertad.' },
-    { f: 0.93, flecha: 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z', man: 'Tu destino está adelante', dist: 'Puerto de La Libertad', voz: 'Tu destino está adelante, a la derecha.' },
+    { f: 0.93, flecha: 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z', man: 'Tu destino está adelante', dist: '', voz: 'Tu destino está adelante, a la derecha.' },
   ];
-  const DUR = 42000, KM = 34.2, MIN = 45;
-  let anim, inicio, pasoVoz, sinRed = false, ultimoAvance = 0;
+  const DUR = 60000, KM = 34.2, MIN = 45;
+  let anim, inicio, pasoVoz, llego = false;
   function iniciarViaje() {
-    sinRed = false; esc.classList.remove('sin-red'); $('#sinred-txt').textContent = 'Simular sin internet';
-    $('#llegada').classList.remove('ver'); pasoVoz = -1; inicio = performance.now(); ultimoAvance = 0;
-    const llegada = new Date(Date.now() + MIN * 60000);
-    $('#eta-hora').textContent = 'Llega ' + llegada.toLocaleTimeString('es-SV', { hour: 'numeric', minute: '2-digit' });
+    navegando = true; llego = false; esc.classList.add('navegando'); pasoVoz = -1; inicio = performance.now();
+    $('#buscador-txt').textContent = 'Navegando a ' + destino; PASOS[4].dist = destino;
+    $('#eta-hora').textContent = 'Llega ' + new Date(Date.now() + MIN * 60000).toLocaleTimeString('es-SV', { hour: 'numeric', minute: '2-digit' });
     cancelAnimationFrame(anim); anim = requestAnimationFrame(cuadro);
   }
-  function pararViaje() { cancelAnimationFrame(anim); $('#vel-inicio').textContent = '0'; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+  function terminarViaje() {
+    navegando = false; cancelAnimationFrame(anim); esc.classList.remove('navegando');
+    $('#buscador-txt').textContent = '¿A dónde vamos?'; $('#vel-inicio').textContent = '0'; $('#auto-ini').setAttribute('transform', 'translate(690 190)');
+    if ('speechSynthesis' in window) speechSynthesis.cancel(); Sonido.volumen(0.22);
+  }
   function cuadro(ahora) {
-    const ruta = $('#ruta'), largo = ruta.getTotalLength();
-    const f = Math.min(1, (ahora - inicio) / DUR);
+    const ruta = $('#mapa-nav .ruta'), largo = ruta.getTotalLength();
+    const f = Math.max(0, Math.min(1, (ahora - inicio) / DUR));
     const p = ruta.getPointAtLength(f * largo), q = ruta.getPointAtLength(Math.min(largo, f * largo + 2));
-    const ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 90;
-    $('#auto').setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})`);
-    const hecha = $('#hecha'); hecha.style.strokeDasharray = `${f * largo} ${largo}`;
+    const ang = f >= 1 ? 180 : Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 90, tr = `translate(${p.x} ${p.y}) rotate(${ang})`;
+    $('#auto-nav').setAttribute('transform', tr); $('#auto-ini').setAttribute('transform', tr);
+    $$('.hecha').forEach(h => h.style.strokeDasharray = `${f * largo} ${largo}`);
     const v = f >= 1 ? 0 : Math.round(55 + 25 * Math.sin(f * 18) + (f > .3 && f < .75 ? 10 : 0));
     $('#vel-nav').textContent = v; $('#vel-inicio').textContent = v;
-    $('#eta-min').textContent = Math.max(0, Math.round(MIN * (1 - f))) + ' min';
-    $('#eta-km').textContent = (KM * (1 - f)).toFixed(1) + ' km';
+    const min = Math.max(0, Math.round(MIN * (1 - f)));
+    $('#eta-min').textContent = min + ' min'; $('#eta-km').textContent = (KM * (1 - f)).toFixed(1) + ' km';
+    $('#chip-nav').textContent = `Volver a la ruta · ${min} min`;
     let i = PASOS.length - 1; while (PASOS[i].f > f) i--;
     if (i !== pasoVoz) {
       pasoVoz = i; const s = PASOS[i];
       $('#flecha').innerHTML = `<path d="${s.flecha}"/>`; $('#man-txt').textContent = s.man; $('#man-dist').textContent = s.dist;
-      hablar(s.voz);
+      hablar(s.voz, actual === 'nav');
     }
-    if (f >= 1) { hablar('Llegaste a tu destino.'); $('#llegada').classList.add('ver'); evento('llegada'); return; }
+    if (f >= 1) { llego = true; hablar('Llegaste a tu destino.', actual === 'nav'); if (actual !== 'nav') ir('nav'); preguntarTerminar(); evento('llegada'); return; }
     anim = requestAnimationFrame(cuadro);
   }
-  $('#b-sinred').onclick = () => {
-    sinRed = !sinRed; esc.classList.toggle('sin-red', sinRed);
-    $('#sinred-txt').textContent = sinRed ? 'Volver a tener internet' : 'Simular sin internet';
-    $('#icono-red').classList.toggle('apagado', sinRed);
-    if (sinRed) { hablar('Sin internet. Sigo con la ruta y el mapa guardados en tu teléfono.'); evento('sinred'); }
-    else hablar('Volvió el internet.');
-  };
-  $('#b-terminar').onclick = () => { ir('inicio'); aviso('Ruta terminada.'); evento('terminar'); };
+  $('#b-casa').onclick = () => { ir('inicio'); aviso('La navegación sigue. Toca el mapa para volver a la ruta.'); evento('casa'); };
+  function preguntarTerminar() {
+    $('#terminar-tit').textContent = llego ? '¡Llegaste!' : '¿Terminar la navegación?';
+    $('#terminar-txt').textContent = llego ? destino : 'La guía por voz se detiene.';
+    $('#b-seguir').style.display = llego ? 'none' : ''; $('#velo-terminar').classList.add('ver');
+  }
+  $('#b-terminar').onclick = preguntarTerminar;
+  $('#b-seguir').onclick = () => $('#velo-terminar').classList.remove('ver');
+  $('#b-confirmar').onclick = () => { $('#velo-terminar').classList.remove('ver'); terminarViaje(); ir('inicio'); aviso('Ruta terminada.'); evento('terminada'); };
 
-  // ---------- Música (canciones de ejemplo)
+  // ================= Música (suena de verdad: se genera en el navegador) =================
   const CANCIONES = [
-    ['Rumbo al puerto', 'Banda de ejemplo', '3:12'], ['Canción de ejemplo', 'Artista · Cabina SV', '3:04'],
-    ['Brisa del Pacífico', 'Grupo de ejemplo', '4:01'], ['Curvas y volcanes', 'Banda de ejemplo', '2:58'],
-    ['Atardecer en el Zonte', 'Artista de ejemplo', '3:36'], ['Camino a casa', 'Grupo de ejemplo', '3:20'],
+    ['Rumbo al puerto', 'Banda de ejemplo', 192, estilo(118, 50, false, [0, 5, 7, 5], 11, { timbre: 'square', densidad: 0.5 })],
+    ['Canción de ejemplo', 'Artista · Cabina SV', 184, estilo(96, 53, false, [0, 9, 5, 7], 7)],
+    ['Brisa del Pacífico', 'Grupo de ejemplo', 241, estilo(84, 52, true, [0, 8, 3, 10], 23, { bombo: [0], densidad: 0.45 })],
+    ['Curvas y volcanes', 'Banda de ejemplo', 178, estilo(128, 48, true, [0, 0, 8, 10], 31, { timbre: 'sawtooth', bombo: [0, 2, 4, 6], densidad: 0.6 })],
+    ['Atardecer en El Zonte', 'Artista de ejemplo', 216, estilo(76, 55, false, [0, 4, 9, 5], 42, { bombo: [0], platillo: false, densidad: 0.4 })],
+    ['Camino a casa', 'Grupo de ejemplo', 200, estilo(104, 51, false, [0, 7, 9, 5], 57)],
   ];
-  const COLORES = ['#3f7be0', '#e07a3f', '#3fbfa0', '#a35ad6', '#d6c35a', '#5ad66b'];
-  let cancion = 1, sonando = false, segundos = 0;
-  const pintarCanciones = () => {
+  const COLORES = ['#3f7be0', '#e07a3f', '#3fbfa0', '#a35ad6', '#d6a35a', '#5ad66b'];
+  let cancion = 1, sonando = false, seg = 0, irACancion = false;
+  const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function pintarCanciones() {
     $('#filas').innerHTML = CANCIONES.map((c, i) =>
-      `<div class="fila toca ${i === cancion ? 'sonando' : ''}" data-cancion="${i}"><div class="cuad" style="background:linear-gradient(135deg,${COLORES[i]},#1b2029)"></div><span>${c[0]}<small>${c[1]}</small></span><span class="dur">${c[2]}</span></div>`).join('');
-    $$('.mini-can').forEach(e => e.textContent = CANCIONES[cancion][0]);
-    $('#g-can').textContent = CANCIONES[cancion][0];
-  };
+      `<div class="fila toca ${i === cancion ? 'sonando' : ''}" data-cancion="${i}"><div class="cuad" style="background:linear-gradient(135deg,${COLORES[i]},#1b2029)"></div><span>${c[0]}<small>${c[1]}</small></span><span class="dur">${mmss(c[2])}</span></div>`).join('');
+    $$('.mini-can').forEach(e => e.textContent = CANCIONES[cancion][0]); $$('.mini-art').forEach(e => e.textContent = CANCIONES[cancion][1]);
+    $('#g-can').textContent = CANCIONES[cancion][0]; $('#g-art').textContent = CANCIONES[cancion][1];
+    $('#g-portada').style.background = `linear-gradient(135deg, ${COLORES[cancion]}, #12223f)`;
+    $$('.total').forEach(e => e.textContent = mmss(CANCIONES[cancion][2]));
+  }
   const pintarPlay = () => $$('.icono-play').forEach(e => e.innerHTML = sonando ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>');
+  const tocarCancion = () => { pararRadio(true); sonando = true; Sonido.tocar(CANCIONES[cancion][3]); pintarCanciones(); pintarPlay(); };
+  const pausarCancion = () => { sonando = false; Sonido.parar(); pintarPlay(); };
+  function abrirMusica() { pintarCanciones(); const f = $(`[data-cancion="${cancion}"]`); if (f) f.scrollIntoView({ block: 'nearest' }); }
   esc.addEventListener('click', e => {
-    const f = e.target.closest('[data-cancion]'); if (f) { cancion = +f.dataset.cancion; segundos = 0; sonando = true; parar('radio'); pintarCanciones(); pintarPlay(); }
+    const f = e.target.closest('[data-cancion]'); if (f) { cancion = +f.dataset.cancion; seg = 0; tocarCancion(); evento('cancion'); }
     const a = e.target.closest('[data-accion]'); if (!a) return;
-    if (a.dataset.accion === 'play') { sonando = !sonando; if (sonando) parar('radio'); pintarPlay(); }
-    if (a.dataset.accion === 'sig') { cancion = (cancion + 1) % CANCIONES.length; segundos = 0; pintarCanciones(); }
-    if (a.dataset.accion === 'ant') { cancion = (cancion + CANCIONES.length - 1) % CANCIONES.length; segundos = 0; pintarCanciones(); }
-    if (a.dataset.accion === 'radio') { radioSonando = !radioSonando; if (radioSonando) { sonando = false; pintarPlay(); } pintarRadio(); }
+    const acc = a.dataset.accion;
+    if (acc === 'play') sonando ? pausarCancion() : tocarCancion();
+    if (acc === 'sig' || acc === 'ant') { cancion = (cancion + (acc === 'sig' ? 1 : CANCIONES.length - 1)) % CANCIONES.length; seg = 0; if (sonando) tocarCancion(); else pintarCanciones(); }
+    if (acc === 'radio') radioSonando ? pararRadio() : tocarRadio();
   });
   setInterval(() => {
-    if (!sonando) return; segundos = (segundos + 1) % 184;
-    $$('.prog').forEach(e => e.style.width = (segundos / 184 * 100) + '%');
-    $$('.tiempo').forEach(e => e.textContent = `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`);
+    if (!sonando) return; seg++;
+    if (seg >= CANCIONES[cancion][2]) { cancion = (cancion + 1) % CANCIONES.length; seg = 0; tocarCancion(); }
+    $$('.prog').forEach(e => e.style.width = (seg / CANCIONES[cancion][2] * 100) + '%');
+    $$('.tiempo').forEach(e => e.textContent = mmss(seg));
   }, 1000);
 
-  // ---------- Radio (emisoras de ejemplo)
-  const EMISORAS = ['Radio Ejemplo 98.5', 'Música tropical de ejemplo', 'Noticias de ejemplo 102.1', 'Clásicos de ejemplo'];
+  // ================= Radio (necesita internet en la app real) =================
+  const EMISORAS = [
+    ['Radio Ejemplo 98.5', '📻', estilo(100, 50, false, [0, 5, 7, 0], 71, { estatica: true })],
+    ['Tropical de ejemplo', '🌴', estilo(112, 52, false, [0, 7, 0, 7], 81, { bajo: [0, 3, 6], bombo: [0, 3, 4, 7], timbre: 'square', estatica: true, densidad: 0.6 })],
+    ['Noticias de ejemplo 102.1', '📰', estilo(70, 48, true, [0, 8], 91, { bombo: [], platillo: false, densidad: 0.15, estatica: true })],
+    ['Clásicos de ejemplo', '🎷', estilo(90, 53, true, [0, 5, 10, 3], 99, { timbre: 'sine', bombo: [0], estatica: true })],
+  ];
   let emisora = 0, radioSonando = false;
-  function parar(que) { if (que === 'radio') { radioSonando = false; pintarRadio(); } }
   function pintarRadio() {
-    $('#emisoras').innerHTML = EMISORAS.map((n, i) =>
-      `<div class="fila toca ${i === emisora && radioSonando ? 'sonando' : ''}" data-emisora="${i}" style="border:3px solid ${i === emisora ? 'var(--a)' : 'transparent'};border-radius:24px;margin-bottom:10px"><div class="cuad" style="background:#232a36;display:grid;place-items:center;font-size:40px">📻</div><span>${n}<small>MP3 · 128 kbps</small></span><span class="dur">☆</span></div>`).join('');
-    $('.mini-radio').textContent = EMISORAS[emisora]; $('#g-emisora').textContent = EMISORAS[emisora];
-    $('.icono-radio').innerHTML = radioSonando ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+    $('#emisoras').innerHTML = EMISORAS.map(([n, ic], i) =>
+      `<div class="fila toca ${i === emisora && radioSonando ? 'sonando' : ''}" data-emisora="${i}"><div class="cuad">${ic}</div><span>${n}<small>MP3 · 128 kbps</small></span><span class="dur">☆</span></div>`).join('');
+    $('.mini-radio').textContent = EMISORAS[emisora][0]; $('#g-emisora').textContent = EMISORAS[emisora][0];
+    $('#g-emisora-sub').textContent = radioSonando ? 'En vivo' : 'Toca ▶ para escucharla';
+    $$('.icono-radio').forEach(e => e.innerHTML = radioSonando ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>');
   }
-  esc.addEventListener('click', e => {
-    const r = e.target.closest('[data-emisora]'); if (!r) return;
-    emisora = +r.dataset.emisora; radioSonando = true; sonando = false; pintarPlay(); pintarRadio();
-    if (sinRed) aviso('La radio por internet necesita datos. Tu música del teléfono sí funciona sin internet.');
-  });
+  function tocarRadio() {
+    if (sinRed) { aviso('La radio por internet necesita datos. Sin internet, escucha tu música del teléfono.', 4500); return; }
+    if (sonando) pausarCancion();
+    radioSonando = true; Sonido.tocar(EMISORAS[emisora][2]); pintarRadio(); hablar('Estás escuchando ' + EMISORAS[emisora][0], false);
+  }
+  function pararRadio(sinParar) { if (!radioSonando) return; radioSonando = false; if (!sinParar) Sonido.parar(); pintarRadio(); }
+  esc.addEventListener('click', e => { const r = e.target.closest('[data-emisora]'); if (r) { emisora = +r.dataset.emisora; tocarRadio(); } });
 
-  // ---------- Vuelve solo al inicio a los 15 s sin tocar (Radio y Música)
+  // ================= Radio y Música vuelven solas al inicio a los 15 s sin tocar =================
   let cuenta, quedan;
   function iniciarCuenta() {
     pararCuenta(); quedan = 15;
@@ -616,45 +778,107 @@
   function pararCuenta() { clearInterval(cuenta); $$('.cuenta').forEach(c => c.classList.remove('ver')); }
   esc.addEventListener('pointerdown', () => { if (actual === 'musica' || actual === 'radio') iniciarCuenta(); }, true);
 
-  // ---------- Ajustes
-  const ACENTOS = ['#3DD6C3', '#4A9BF0', '#F2B84B', '#E07AA6', '#8BD65A'];
-  let acento = 0, logo = 'MC', nombreCarro = 'Mi carro';
+  // ================= Ajustes (mismas categorías que la app) =================
+  const MARCAS = [['Toyota', 'toyota'], ['Nissan', 'nissan'], ['Honda', 'honda'], ['Hyundai', 'hyundai'], ['Kia', 'kia'], ['Mazda', 'mazda'],
+    ['Mitsubishi', 'mitsubishi'], ['Suzuki', 'suzuki'], ['Isuzu', 'isuzu'], ['Chevrolet', 'chevrolet'], ['Ford', 'ford'], ['Jeep', 'jeep'],
+    ['Volkswagen', 'volkswagen'], ['BMW', 'bmw'], ['Mercedes-Benz', 'mercedes-benz'], ['Audi', 'audi'], ['Subaru', 'subaru'], ['Lexus', 'lexus'],
+    ['Chery', 'chery'], ['BYD', 'byd'], ['JAC', 'jac'], ['Great Wall', 'great-wall'], ['Dodge', 'dodge'], ['RAM', 'ram']];
+  const LOGO = s => `https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/master/logos/thumb/${s}.png`;
+  const CATS = [
+    ['perfil', 'Perfil', 'Tu nombre, el de tu carro y su logo', 'M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z'],
+    ['apariencia', 'Apariencia', 'Tema claro u oscuro, color y hora', 'M12 3a9 9 0 0 0 0 18 1.5 1.5 0 0 0 1.1-2.5 1.5 1.5 0 0 1 1.1-2.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM6.5 12A1.5 1.5 0 1 1 8 10.5 1.5 1.5 0 0 1 6.5 12zm3-4A1.5 1.5 0 1 1 11 6.5 1.5 1.5 0 0 1 9.5 8zm5 0A1.5 1.5 0 1 1 16 6.5 1.5 1.5 0 0 1 14.5 8zm3 4a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5z'],
+    ['inicio', 'Pantalla de inicio', 'Gadgets y notificaciones', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'],
+    ['navegacion', 'Navegación', 'Voz, buscador y mapas sin internet', 'M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z'],
+    ['lugares', 'Mis lugares', 'Casa, trabajo y favoritos', 'M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.5 14l-1.7 7z'],
+    ['bluetooth', 'Bluetooth del carro', 'Abrir la app al conectar', 'M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z'],
+    ['acerca', 'Acerca de', 'Tour, versión y créditos', 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z'],
+  ];
+  $('#categorias').innerHTML = CATS.map(([k, t, d, ic]) => `<div class="op toca" data-aj="${k}"><svg class="ic" viewBox="0 0 24 24"><path d="${ic}"/></svg><span>${t}<small>${d}</small></span></div>`).join('');
+  let logo = null, nombreCarro = 'Mi carro', btAuto = false, conLlamadas = false;
+  const sw = (id, on, t, d) => `<div class="interruptor toca" data-sw="${id}"><span>${t}<small>${d}</small></span><div class="sw ${on ? 'on' : ''}"></div></div>`;
+  function pintarAvatar() {
+    const a = $('#avatar');
+    if (logo) a.innerHTML = `<img src="${LOGO(logo[1])}" alt="${logo[0]}">`;
+    else a.textContent = (nombreCarro.split(/\s+/).map(p => p[0]).join('').slice(0, 2) || 'MC').toUpperCase();
+    $('#nombre-carro').textContent = nombreCarro;
+  }
+  const limpio = s => s.replace(/[<>"&]/g, '');
   function verAjuste(cual) {
     $$('.op').forEach(o => o.classList.toggle('sel', o.dataset.aj === cual));
-    const d = $('#detalle');
-    if (cual === 'perfil') d.innerHTML = `<h2>Perfil</h2><span>Tu nombre, el de tu carro y su logo</span>
-      <div class="caja"><h3>Nombre del carro</h3><div class="logos">${['Mi carro', 'El Rayo', 'La Nave'].map(n => `<span class="toca ${n === nombreCarro ? 'sel' : ''}" data-nombre="${n}">${n}</span>`).join('')}</div></div>
-      <div class="caja"><h3>Logo del carro</h3><div class="logos">${['MC', '🚗', '🚙', '🛻'].map(l => `<span class="toca ${l === logo ? 'sel' : ''}" data-logo="${l}">${l === 'MC' ? 'Iniciales' : l}</span>`).join('')}</div></div>`;
-    if (cual === 'apariencia') d.innerHTML = `<h2>Apariencia</h2><span>Elige el color del tablero</span>
-      <div class="caja"><h3>Color</h3><div class="colores">${ACENTOS.map((c, i) => `<i class="toca ${i === acento ? 'sel' : ''}" data-color="${i}" style="background:${c}"></i>`).join('')}</div></div>`;
-    if (cual === 'navegacion') d.innerHTML = `<h2>Navegación</h2><span>Voz, buscador y mapas sin internet</span>
-      <div class="caja"><h3>Rutas sin internet</h3><div class="entrada">El Salvador · 12.6 MB · descargado ✓</div><div style="color:#9AA4B2;font-size:26px">Calcula rutas y guía por voz sin datos, solo dentro de El Salvador. La búsqueda de lugares sin internet funciona en 6 países de Centroamérica.</div></div>`;
-    if (cual === 'acerca') d.innerHTML = `<h2>Acerca de</h2><span>Cabina SV 1.1.0</span>
-      <div class="caja"><h3>Novedades</h3><div style="color:#9AA4B2;font-size:26px;margin-bottom:18px">Lo que cambió en cada versión de la app.</div><div class="logos"><span class="toca sel" id="b-novedades">Ver novedades</span></div></div>`;
+    const d = $('#detalle'), cat = CATS.find(c => c[0] === cual);
+    let h = `<h2>${cat[1]}</h2><span>${cat[2]}</span>`;
+    if (cual === 'perfil') h += `<div class="caja"><h3>Tus datos</h3>
+        <input class="entrada" id="in-nombre" placeholder="Tu nombre" maxlength="18" value="${limpio(nombre)}">
+        <input class="entrada" id="in-carro" placeholder="Nombre del carro" maxlength="18" value="${nombreCarro === 'Mi carro' ? '' : limpio(nombreCarro)}"></div>
+      <div class="caja"><h3>Logo del carro</h3><div class="chips" style="margin-bottom:16px"><span class="toca ${logo ? '' : 'sel'}" data-logo="">Sin logo (iniciales)</span>${logo ? `<span class="sel">Logo: ${logo[0]}</span>` : ''}</div>
+        <div class="marcas">${MARCAS.map(([n, s]) => `<span class="toca ${logo && logo[1] === s ? 'sel' : ''}" data-logo="${s}" data-marca="${n}"><img src="${LOGO(s)}" alt="" loading="lazy">${n}</span>`).join('')}</div>
+        <p>En la app hay más de 60 marcas. El logo se descarga una vez y queda guardado en el teléfono.</p></div>`;
+    if (cual === 'apariencia') h += `<div class="caja"><h3>Tema</h3><div class="chips">${['Automático', 'Claro', 'Oscuro'].map(t => `<span class="toca ${t === tema ? 'sel' : ''}" data-tema="${t}">${t}</span>`).join('')}</div>
+        <p>Automático: claro de día y oscuro desde las 5:30 p. m., junto con el mapa.</p></div>
+      <div class="caja"><h3>Color</h3><div class="colores">${ACENTOS.map(([c, n], i) => `<i class="toca ${i === acento ? 'sel' : ''}" data-color="${i}" title="${n}" style="background:${c}"></i>`).join('')}</div>
+        <p>Color elegido: ${ACENTOS[acento][1]}. Se aplica a todo el tablero. Vuelve al inicio para verlo.</p></div>`;
+    if (cual === 'inicio') h += `<div class="caja"><h3>Gadgets</h3>${sw('llamadas', conLlamadas, 'Llamadas en el inicio', 'Muestra tus favoritos en lugar de la música')}</div>
+      <div class="caja"><h3>Notificaciones</h3><p>Elige de qué apps ver notificaciones en la campanita. Los paneles se cierran solos a los 8 segundos.</p></div>`;
+    if (cual === 'navegacion') h += `<div class="caja"><h3>Voz</h3>${sw('voz', conSonido, 'Guía por voz y sonido', 'Baja la música mientras habla')}</div>
+      <div class="caja"><h3>Rutas sin internet</h3><div class="chips"><span class="sel">El Salvador · 12.6 MB · descargado ✓</span></div>
+        <p>Calcula rutas y guía por voz sin datos, solo dentro de El Salvador. La búsqueda de lugares sin internet funciona en 6 países de Centroamérica.</p></div>`;
+    if (cual === 'lugares') h += `<div class="caja"><h3>Tus lugares</h3>${[['🏠', 'Casa', 'Toca para guardar'], ['💼', 'Trabajo', 'Toca para guardar'], ['⭐', 'Puerto de La Libertad', 'Favorito']].map(([i, n, s]) => `<div class="contacto"><i>${i}</i><span>${n}<br><small style="color:var(--sub);font-size:22px">${s}</small></span></div>`).join('')}</div>`;
+    if (cual === 'bluetooth') h += `<div class="caja"><h3>Al conectar el carro</h3>${sw('bt', btAuto, 'Abrir Cabina SV sola', 'Cuando el teléfono se conecta al Bluetooth del carro')}
+        <p>En la demo se simula el radio del carro conectado.</p></div>`;
+    if (cual === 'acerca') h += `<div class="caja"><h3>Novedades</h3><p style="margin:0 0 12px">Lo que cambió en cada versión de la app.</p><span class="boton-c toca" id="b-novedades">Ver novedades</span></div>
+      <div class="caja"><h3>Tour de bienvenida</h3><span class="boton-c toca" id="b-tour">Ver el tour otra vez</span></div>
+      <div class="caja"><h3>Cabina SV 1.1.0</h3><p style="margin:0">Mapas: Mapbox · Lugares y calles sin internet: © colaboradores de OpenStreetMap · Rutas sin internet: GraphHopper · Radio: radio-browser.info</p></div>`;
+    d.innerHTML = h; d.scrollTop = 0;
+    const ni = $('#in-nombre'), ci = $('#in-carro');
+    if (ni) ni.oninput = () => { nombre = ni.value.trim(); reloj(); };
+    if (ci) ci.oninput = () => { nombreCarro = ci.value.trim() || 'Mi carro'; pintarAvatar(); };
     evento('ajuste:' + cual);
   }
   esc.addEventListener('click', e => {
-    const o = e.target.closest('[data-aj]'); if (o) verAjuste(o.dataset.aj);
-    const c = e.target.closest('[data-color]'); if (c) { acento = +c.dataset.color; esc.style.setProperty('--a', ACENTOS[acento]); verAjuste('apariencia'); }
-    const l = e.target.closest('[data-logo]'); if (l) { logo = l.dataset.logo; $('#avatar').textContent = logo; verAjuste('perfil'); }
-    const n = e.target.closest('[data-nombre]'); if (n) { nombreCarro = n.dataset.nombre; $('#nombre-carro').textContent = nombreCarro; verAjuste('perfil'); }
-    if (e.target.closest('#b-novedades')) { $('#velo').classList.add('ver'); evento('novedades'); }
+    const o = e.target.closest('[data-aj]'); if (o) { verAjuste(o.dataset.aj); return; }
+    const c = e.target.closest('[data-color]'); if (c) { acento = +c.dataset.color; esc.style.setProperty('--a', ACENTOS[acento][0]); verAjuste('apariencia'); evento('color'); }
+    const t = e.target.closest('[data-tema]'); if (t) { tema = t.dataset.tema; aplicarTema(); verAjuste('apariencia'); evento('color'); }
+    const l = e.target.closest('[data-logo]'); if (l) { logo = l.dataset.logo ? [l.dataset.marca, l.dataset.logo] : null; pintarAvatar(); verAjuste('perfil'); if (logo) aviso(`Logo: ${logo[0]}. Míralo en el inicio.`); evento('logo'); }
+    const s = e.target.closest('[data-sw]');
+    if (s) {
+      const k = s.dataset.sw;
+      if (k === 'llamadas') { conLlamadas = !conLlamadas; esc.classList.toggle('con-llamadas', conLlamadas); }
+      if (k === 'voz') ponerSonido(!conSonido);
+      if (k === 'bt') { btAuto = !btAuto; $('#bt-estado').textContent = btAuto ? 'Radio del carro' : 'Sin conectar'; if (btAuto) aviso('Al conectar el Bluetooth del carro, Cabina SV se abre sola.'); }
+      s.querySelector('.sw').classList.toggle('on');
+    }
+    if (e.target.closest('#b-novedades')) { $('#velo-novedades').classList.add('ver'); evento('novedades'); }
+    if (e.target.closest('#b-tour')) reiniciarGuia();
   });
-  $('#b-entendido').onclick = () => { $('#velo').classList.remove('ver'); evento('entendido'); };
+  $('#g-bt').onclick = () => aviso(btAuto ? 'Conectado al radio del carro (simulado).' : 'Actívalo en Ajustes > Bluetooth del carro.');
+  $('#b-entendido').onclick = () => { $('#velo-novedades').classList.remove('ver'); evento('entendido'); };
 
-  // ---------- Recorrido guiado
+  // ================= Sonido sí / no =================
+  function ponerSonido(v) {
+    conSonido = v; $('#guia-voz').textContent = v ? '🔊 Sonido: sí' : '🔇 Sonido: no'; $('#guia-voz').setAttribute('aria-pressed', v);
+    $('#i-volumen').classList.toggle('apagado', !v);
+    Sonido.silencio = !v; Sonido.volumen(0.22); if (!v && 'speechSynthesis' in window) speechSynthesis.cancel();
+  }
+  $('#guia-voz').onclick = () => ponerSonido(!conSonido);
+  $('#i-volumen').onclick = () => { ponerSonido(!conSonido); aviso(conSonido ? 'Sonido activado.' : 'Sonido de la demo silenciado.'); };
+
+  // ================= Recorrido guiado =================
+  const vuelveInicio = () => { if (actual !== 'inicio') ir('inicio'); };
   const GUIA = [
-    { txt: 'Este es el inicio: navegación, música, radio y velocidad en una sola pantalla, pensada para el soporte del carro. Toca «Siguiente».', foco: null, sig: true },
+    { txt: 'Este es el inicio: navegación, música, radio y velocidad en una sola pantalla, pensada para el soporte del carro. Toca «Siguiente».', sig: true },
     { txt: 'Toca «¿A dónde vamos?» para buscar un destino.', foco: '#g-buscar', espera: 'pantalla:buscar' },
     { txt: 'Elige «Puerto de La Libertad».', foco: '#s-libertad', espera: 'destino' },
-    { txt: 'La app calcula la ruta. Toca «Iniciar navegación».', foco: '#b-iniciar', espera: 'iniciar' },
-    { txt: 'Te guía por voz en español. Ahora toca «Simular sin internet»: es lo que pasa cuando se va la señal en carretera.', foco: '#b-sinred', espera: 'sinred' },
-    { txt: 'La ruta sigue sin datos: el mapa y la guía salen de tu teléfono (solo en El Salvador). Espera a llegar o toca «Terminar».', foco: '#b-terminar', espera: ['llegada', 'terminar'] },
-    { txt: 'De vuelta al inicio. Toca el botón de música para abrir tus canciones.', foco: '#g-musica', espera: 'pantalla:musica', alEntrar: () => { if (actual !== 'inicio') ir('inicio'); } },
-    { txt: 'Música se abre en la carpeta de la canción que suena. Si no tocas nada en 15 segundos, vuelve sola al inicio. Espera o toca «Siguiente».', foco: null, espera: 'auto-inicio', sig: true },
-    { txt: 'Toca «Ajustes» para personalizar tu tablero.', foco: '#g-ajustes', espera: 'pantalla:ajustes', alEntrar: () => { if (actual !== 'inicio') ir('inicio'); } },
-    { txt: 'Prueba «Apariencia» para cambiar el color, o «Acerca de» → «Ver novedades».', foco: '#o-acerca', espera: ['novedades', 'ajuste:apariencia'], sig: true },
-    { txt: '¡Listo! Ya viste lo principal. Sigue explorando: cambia el logo del carro, pon la radio o haz otro viaje.', foco: null, fin: true },
+    { txt: 'La app calcula la ruta. Toca «Iniciar navegación» (sube el volumen para oír la voz).', foco: '#b-iniciar', espera: 'iniciar' },
+    { txt: 'Ahora toca «Simular sin internet»: es lo que pasa cuando se va la señal en carretera.', foco: '#b-sinred', espera: 'sinred' },
+    { txt: 'La ruta sigue sin datos (solo en El Salvador). Toca la casita para ir al inicio: la navegación no se corta.', foco: '#b-casa', espera: 'casa' },
+    { txt: 'En el mapa pequeño la ruta sigue avanzando. Si quieres, toca ▶ en la música. Luego toca el mapa para volver a la ruta.', foco: '#g-mapa', espera: 'pantalla:nav' },
+    { txt: 'Toca «Terminar» cuando quieras, o espera a llegar.', foco: '#b-terminar', espera: 'terminada' },
+    { txt: 'Toca el botón de la carátula para abrir tu música.', foco: '#g-musica', espera: 'pantalla:musica', alEntrar: vuelveInicio },
+    { txt: 'Se abre en la carpeta de la canción que suena. Toca una canción para escucharla. Si no tocas nada en 15 segundos, vuelve sola al inicio.', espera: 'auto-inicio', sig: true },
+    { txt: 'Toca «Ajustes».', foco: '#g-ajustes', espera: 'pantalla:ajustes', alEntrar: vuelveInicio },
+    { txt: 'En «Perfil», elige el logo de tu carro y escribe tu nombre.', foco: '#detalle', espera: 'logo', sig: true },
+    { txt: 'Entra a «Apariencia»: cambia entre tema claro y oscuro y elige un color. Después vuelve al inicio para verlo.', foco: '[data-aj="apariencia"]', espera: 'color', sig: true },
+    { txt: '¡Listo! Ya viste lo principal. Sigue explorando: pon la radio, activa las llamadas en «Pantalla de inicio» o mira las Novedades en «Acerca de».', fin: true },
   ];
   let paso = 0;
   function mostrarPaso() {
@@ -668,14 +892,21 @@
   }
   function evento(nombre) {
     const g = GUIA[paso]; if (!g || g.fin) return;
-    const esperas = [].concat(g.espera || []);
-    if (esperas.includes(nombre)) { paso++; mostrarPaso(); }
+    if ([].concat(g.espera || []).includes(nombre)) { paso++; mostrarPaso(); }
   }
+  function reiniciarGuia() { $$('.velo').forEach(v => v.classList.remove('ver')); if (navegando) terminarViaje(); ir('inicio'); paso = 0; mostrarPaso(); }
   $('#guia-sig').onclick = () => { if (paso < GUIA.length - 1) { paso++; mostrarPaso(); } };
-  $('#guia-reiniciar').onclick = () => { $('#velo').classList.remove('ver'); ir('inicio'); paso = 0; mostrarPaso(); };
-  $('#guia-voz').onclick = e => { conVoz = !conVoz; e.target.textContent = conVoz ? '🔊 Voz: sí' : '🔇 Voz: no'; e.target.setAttribute('aria-pressed', conVoz); if (!conVoz && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+  $('#guia-reiniciar').onclick = reiniciarGuia;
+  $('#guia-completa').onclick = async () => {
+    try {
+      if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+      await (marco.requestFullscreen || marco.webkitRequestFullscreen).call(marco);
+      try { await screen.orientation.lock('landscape'); } catch (e) {}
+    } catch (e) { aviso('Tu navegador no permite pantalla completa. Gira el teléfono para verla más grande.'); }
+  };
+  document.addEventListener('fullscreenchange', () => { $('#guia-completa').textContent = document.fullscreenElement ? '✕ Salir de pantalla completa' : '⛶ Pantalla completa'; ajustar(); });
 
-  pintarCanciones(); pintarPlay(); pintarRadio(); mostrarPaso();
+  pintarCanciones(); pintarPlay(); pintarRadio(); pintarAvatar(); mostrarPaso();
 })();
 </script>
 </body>
