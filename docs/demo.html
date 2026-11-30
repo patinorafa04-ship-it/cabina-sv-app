@@ -669,6 +669,7 @@
   function terminarViaje() {
     navegando = false; cancelAnimationFrame(anim); esc.classList.remove('navegando');
     $('#buscador-txt').textContent = '¿A dónde vamos?'; $('#vel-inicio').textContent = '0'; $('#auto-ini').setAttribute('transform', 'translate(690 190)');
+    $('#mapa-inicio').setAttribute('viewBox', '430 0 520 363'); $('#mapa-nav').setAttribute('viewBox', '-230 43 1324 600');
     if ('speechSynthesis' in window) speechSynthesis.cancel(); Sonido.volumen(0.22);
   }
   function cuadro(ahora) {
@@ -677,6 +678,9 @@
     const p = ruta.getPointAtLength(f * largo), q = ruta.getPointAtLength(Math.min(largo, f * largo + 2));
     const ang = f >= 1 ? 180 : Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 90, tr = `translate(${p.x} ${p.y}) rotate(${ang})`;
     $('#auto-nav').setAttribute('transform', tr); $('#auto-ini').setAttribute('transform', tr);
+    // La cámara sigue al carro, como en la app: en la navegación y en el mapa pequeño del inicio.
+    $('#mapa-nav').setAttribute('viewBox', `${(p.x - 560).toFixed(1)} ${(p.y - 230).toFixed(1)} 900 408`);
+    $('#mapa-inicio').setAttribute('viewBox', `${(p.x - 260).toFixed(1)} ${(p.y - 215).toFixed(1)} 520 363`);
     $$('.hecha').forEach(h => h.style.strokeDasharray = `${f * largo} ${largo}`);
     const v = f >= 1 ? 0 : Math.round(55 + 25 * Math.sin(f * 18) + (f > .3 && f < .75 ? 10 : 0));
     $('#vel-nav').textContent = v; $('#vel-inicio').textContent = v;
