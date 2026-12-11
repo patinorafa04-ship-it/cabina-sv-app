@@ -414,12 +414,13 @@
       </section>
 
       <div class="velo" id="velo-novedades"><div class="dialogo">
-        <h2>Novedades de la versión 1.1.0</h2>
+        <h2>Novedades de la versión 1.3.0</h2>
         <ul>
-          <li>Aviso de nueva versión: la app te pide actualizarla desde Play Store (nunca en medio de una ruta ni sin internet).</li>
-          <li>Música se abre en la carpeta de la canción que está sonando.</li>
-          <li>Radio y Música vuelven solas al inicio a los 15 segundos sin tocar la pantalla.</li>
-          <li>Recordatorio para contarnos qué te parece la app.</li>
+          <li>Lugares desde Google Maps, Waze o WhatsApp: compártelos con Cabina SV y la ruta sigue aquí.</li>
+          <li>Activar el mapa es más fácil: un asistente de 3 pasos encuentra solo tu token de Mapbox.</li>
+          <li>Respaldo de tus lugares y ajustes para cambiar de teléfono.</li>
+          <li>Música: barrita para adelantar y búsqueda en YouTube Music.</li>
+          <li>Clima en el mapa y recordatorio de cambio de aceite.</li>
         </ul>
         <div class="iniciar toca" id="b-entendido">Entendido</div>
       </div></div>
@@ -831,7 +832,7 @@
         <p>En la demo se simula el radio del carro conectado.</p></div>`;
     if (cual === 'acerca') h += `<div class="caja"><h3>Novedades</h3><p style="margin:0 0 12px">Lo que cambió en cada versión de la app.</p><span class="boton-c toca" id="b-novedades">Ver novedades</span></div>
       <div class="caja"><h3>Tour de bienvenida</h3><span class="boton-c toca" id="b-tour">Ver el tour otra vez</span></div>
-      <div class="caja"><h3>Cabina SV 1.1.0</h3><p style="margin:0">Mapas: Mapbox · Lugares y calles sin internet: © colaboradores de OpenStreetMap · Rutas sin internet: GraphHopper · Radio: radio-browser.info</p></div>`;
+      <div class="caja"><h3>Cabina SV 1.3.0</h3><p style="margin:0">Mapas: Mapbox · Lugares y calles sin internet: © colaboradores de OpenStreetMap · Rutas sin internet: GraphHopper · Radio: radio-browser.info · Clima: Open-Meteo</p></div>`;
     d.innerHTML = h; d.scrollTop = 0;
     const ni = $('#in-nombre'), ci = $('#in-carro');
     if (ni) ni.oninput = () => { nombre = ni.value.trim(); reloj(); };
