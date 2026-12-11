@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demo de Cabina SV</title>
-<meta name="description" content="Prueba Cabina SV desde el navegador: una simulación interactiva del tablero, la navegación con guía por voz, el modo sin internet, la música, la radio y los ajustes.">
+<meta name="description" content="Prueba Cabina SV desde el navegador: una simulación interactiva del inicio Cabina, la navegación con guía por voz, el modo sin internet, buscar canciones sin salir, la música, la radio y los ajustes.">
 <meta property="og:title" content="Demo de Cabina SV">
 <meta property="og:description" content="Toca y recorre la app antes de instalarla. Simulación interactiva, hecha en El Salvador.">
 <meta property="og:image" content="https://patinorafa04-ship-it.github.io/cabina-sv-app/imagenes/portada.png">
@@ -123,7 +123,7 @@
   .chip-nav { position: absolute; left: 20px; bottom: 18px; z-index: 2; background: var(--a); color: #0b0d12; border-radius: 30px; padding: 10px 20px; font-size: 24px; font-weight: 600; display: none; }
   .navegando .chip-nav { display: block; }
 
-  .emergente { position: absolute; right: 56px; top: 110px; width: 560px; background: var(--card); border: 2px solid var(--linea); border-radius: 30px; padding: 24px; z-index: 15; display: none; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+  .emergente { position: absolute; left: 150px; top: 120px; width: 560px; background: var(--card); border: 2px solid var(--linea); border-radius: 30px; padding: 24px; z-index: 15; display: none; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
   .emergente.ver { display: block; }
   .emergente h3 { margin: 0 0 8px; font-weight: 500; font-size: 30px; }
   .emergente .nota-p { color: var(--sub); font-size: 22px; margin-top: 12px; }
@@ -251,6 +251,41 @@
   .foco { outline: 6px solid #f2b84b; outline-offset: 6px; animation: latido 1.2s ease-in-out infinite; }
   @keyframes latido { 50% { outline-color: rgba(242,184,75,.25); } }
   @media (prefers-reduced-motion: reduce) { .foco, .campo .cursor { animation: none; } }
+
+  /* ===================== Inicio Cabina (1.2.0 en adelante) ===================== */
+  .dock { position: absolute; left: 12px; top: 12px; bottom: 12px; width: 120px; background: var(--card); border-radius: 34px;
+          display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 4px; z-index: 4; }
+  .dock .hora-d { font-size: 34px; font-weight: 500; letter-spacing: -1px; margin-bottom: 6px; white-space: nowrap; }
+  .dock .hora-d small { display: none; }
+  .dock .bd { width: 78px; height: 58px; border-radius: 29px; display: grid; place-items: center; font-size: 36px; color: var(--sub); position: relative; }
+  .dock .bd.lleno { background: var(--card2); color: var(--txt); }
+  .dock .bd.apagado { color: #e06c6c; }
+  .dock .bd.num::after { content: attr(data-n); position: absolute; right: 8px; top: 2px; background: #f28b82; color: #0b0d12; font-size: 18px; font-weight: 700; border-radius: 12px; padding: 0 7px; line-height: 24px; }
+  .dock .hueco { flex: 1; }
+  .mapa-g.cabina { left: 146px; top: 12px; width: 914px; height: 701px; border-radius: 34px; }
+  .clima { position: absolute; right: 20px; top: 124px; z-index: 2; background: color-mix(in srgb, var(--card) 92%, transparent); border-radius: 40px;
+           padding: 10px 22px; font-size: 30px; display: flex; gap: 10px; align-items: center; }
+  .vel-c { position: absolute; right: 22px; bottom: 22px; width: 150px; height: 150px; border-radius: 50%; background: var(--card); z-index: 2;
+           display: grid; place-items: center; text-align: center; }
+  .vel-c b { font-size: 60px; font-weight: 400; display: block; line-height: 1; } .vel-c span { font-size: 22px; color: var(--sub); }
+  .musica-g.cabina { left: 1076px; top: 12px; width: 512px; height: 701px; padding: 26px 30px; text-align: left; display: flex; flex-direction: column;
+                     background: linear-gradient(180deg, color-mix(in srgb, var(--card) 70%, #3b2b55), var(--card) 70%); }
+  .cab-m { display: flex; align-items: center; gap: 16px; font-size: 30px; }
+  .cab-m .app-ic { width: 64px; height: 64px; border-radius: 18px; background: var(--a); color: #0b0d12; display: grid; place-items: center; font-size: 36px; flex: none; }
+  .cab-m .app-n { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cab-m .bm { width: 64px; height: 64px; display: grid; place-items: center; font-size: 40px; border-radius: 50%; }
+  .musica-g.cabina .portada { height: 290px; width: 290px; margin: 20px auto 0; border-radius: 26px; }
+  .musica-g.cabina .can { font-size: 44px; margin-top: 18px; }
+  .musica-g.cabina .art { font-size: 28px; }
+  .musica-g.cabina .controles { margin-top: auto; justify-content: space-between; padding: 0 10px; }
+  .musica-g.cabina .controles .redondo { width: 110px; height: 110px; border-radius: 30px; background: #fff; color: #0b0d12; }
+  .llamadas-g.cabina { left: 1076px; top: 12px; width: 512px; height: 701px; }
+  .oculto { display: none !important; }
+  .dialogo .campo-c { display: flex; gap: 14px; align-items: center; }
+  .dialogo .campo-c input.entrada { margin: 0; flex: 1; }
+  .dialogo .mic { width: 88px; height: 88px; border-radius: 50%; background: var(--card2); color: var(--a); display: grid; place-items: center; font-size: 44px; flex: none; }
+  .dialogo .chips { margin: 18px 0 6px; align-items: center; } .dialogo .chips b { font-size: 26px; font-weight: 500; color: var(--sub); }
+  .dialogo .nota-c { font-size: 22px; color: var(--sub); margin: 12px 0 0; }
 </style>
 </head>
 <body>
@@ -277,34 +312,37 @@
 
       <!-- ===== INICIO ===== -->
       <section class="pantalla activa" id="p-inicio">
-        <div class="arriba">
-          <div class="hora"><span id="hora">7:54</span><small id="ampm">p. m.</small></div>
-          <div class="saludo"><span id="fecha">Domingo</span><br><span id="saludo">Buenas noches</span></div>
-          <div class="iconos">
-            <span class="toca" id="i-volumen" title="Volumen"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></span>
-            <span class="toca num" id="i-notif" data-n="2" title="Notificaciones"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span>
-            <span class="toca" id="i-llamadas" title="Llamadas"><svg class="ic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.3 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1z"/></svg></span>
-            <span class="toca" id="i-red" title="Simular sin internet"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21l3.6-4.8A6 6 0 0 0 8.4 16.2zM1 9l2 2a12.7 12.7 0 0 1 18 0l2-2A15.6 15.6 0 0 0 1 9zm4 4l2 2a7 7 0 0 1 10 0l2-2a9.9 9.9 0 0 0-14 0z"/></svg></span>
-            <span class="toca" id="i-tema" title="Tema claro u oscuro"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></span>
-            <span class="toca" data-ir="ajustes" data-abrir="inicio" title="Pantalla de inicio"><svg class="ic" viewBox="0 0 24 24"><path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg></span>
-            <span class="toca" data-ir="ajustes" title="Ajustes"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17v2h6v-2zM3 5v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm14 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"/></svg></span>
-          </div>
+        <!-- Barra de botones (izquierda) -->
+        <div class="dock">
+          <div class="hora-d"><span id="hora">7:54</span><small id="ampm">p. m.</small></div>
+          <span class="bd lleno toca" id="d-nav" title="Navegar"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></span>
+          <span class="bd lleno toca" data-ir="musica" title="Mi música"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></svg></span>
+          <span class="bd lleno toca" data-ir="radio" title="Radio"><svg class="ic" viewBox="0 0 24 24"><path d="M3.2 6.2 15.5 1.8l.7 1.9L8.4 6.5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7.4c0-.5.1-1 .2-1.2zM7 13a2 2 0 1 0 0 .1zm12-3H5v1h14z"/></svg></span>
+          <span class="bd lleno toca" id="i-llamadas" title="Llamadas"><svg class="ic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.3 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1z"/></svg></span>
+          <span class="hueco"></span>
+          <span class="bd toca num" id="i-notif" data-n="2" title="Notificaciones"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></span>
+          <span class="bd toca" id="i-red" title="Simular sin internet"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21l3.6-4.8A6 6 0 0 0 8.4 16.2zM1 9l2 2a12.7 12.7 0 0 1 18 0l2-2A15.6 15.6 0 0 0 1 9zm4 4l2 2a7 7 0 0 1 10 0l2-2a9.9 9.9 0 0 0-14 0z"/></svg></span>
+          <span class="bd toca" id="i-tema" title="Tema claro u oscuro"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></span>
+          <span class="bd toca" data-ir="ajustes" id="g-ajustes" title="Ajustes"><svg class="ic" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.7a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></span>
+          <span class="bd toca" id="g-apps" title="Apps"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg></span>
         </div>
-        <div class="gad carro"><div class="avatar" id="avatar">MC</div><span id="nombre-carro">Mi carro</span></div>
-        <div class="gad radio-g">
-          <div class="tit"><svg class="ic" viewBox="0 0 24 24"><path d="M3.2 6.2 15.5 1.8l.7 1.9L8.4 6.5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7.4c0-.5.1-1 .2-1.2zM7 13a2 2 0 1 0 0 .1zm12-3H5v1h14z"/></svg>Radio
-            <svg class="ic lista-ic toca" data-ir="radio" id="g-radio-lista" viewBox="0 0 24 24"><path d="M3 13h2v-2H3zm0 4h2v-2H3zm0-8h2V7H3zm4 4h14v-2H7zm0 4h14v-2H7zM7 7v2h14V7z"/></svg></div>
-          <div class="est" id="g-emisora">Radio Ejemplo 98.5</div>
-          <div class="sub" id="g-emisora-sub">Toca ▶ para escucharla</div>
-          <div class="redondo toca" data-accion="radio" id="g-radio"><svg class="ic icono-radio" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-        </div>
-        <div class="gad mapa-g" id="g-mapa">
+        <!-- Mapa grande -->
+        <div class="gad mapa-g cabina" id="g-mapa">
           <div class="buscador toca" id="g-buscar"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><span id="buscador-txt">¿A dónde vamos?</span></div>
-          <svg class="mapa toca" viewBox="430 0 520 363" preserveAspectRatio="xMidYMid slice" id="mapa-inicio"></svg>
+          <div class="clima">☁️ <span>27°</span></div>
+          <svg class="mapa toca" viewBox="380 0 620 476" preserveAspectRatio="xMidYMid slice" id="mapa-inicio"></svg>
           <div class="chip-nav toca" id="chip-nav">Volver a la ruta</div>
+          <div class="vel-c"><div><b id="vel-inicio">0</b><span>km/h</span></div></div>
         </div>
-        <div class="gad musica-g">
-          <div class="portada" id="g-portada"><div class="abrir toca" data-ir="musica" id="g-musica"><svg class="ic" viewBox="0 0 24 24"><path d="M20 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-2 5h-3v5.5a2.5 2.5 0 1 1-1-2V5h4zM4 6H2v14a2 2 0 0 0 2 2h14v-2H4z"/></svg></div></div>
+        <!-- Lo que suena -->
+        <div class="gad musica-g cabina">
+          <div class="cab-m">
+            <span class="app-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></svg></span>
+            <span class="app-n" id="g-app">Cabina SV</span>
+            <span class="bm toca" id="g-buscar-cancion" title="Buscar canciones"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg></span>
+            <span class="bm toca" data-ir="musica" id="g-musica" title="Mi música"><svg class="ic" viewBox="0 0 24 24"><path d="M20 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-2 5h-3v5.5a2.5 2.5 0 1 1-1-2V5h4zM4 6H2v14a2 2 0 0 0 2 2h14v-2H4z"/></svg></span>
+          </div>
+          <div class="portada" id="g-portada"></div>
           <div class="can" id="g-can">Canción de ejemplo</div>
           <div class="art" id="g-art">Artista · Cabina SV</div>
           <div class="barra-p"><i class="prog"></i></div>
@@ -315,14 +353,18 @@
             <svg class="ic toca" data-accion="sig" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zm10-12v12h2V6z"/></svg>
           </div>
         </div>
-        <div class="gad llamadas-g">
+        <div class="gad llamadas-g cabina">
           <h3><svg class="ic" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.3 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.6 3.6a1 1 0 0 1-.3 1z"/></svg>Llamadas</h3>
           <div class="contactos"></div>
         </div>
-        <div class="gad abajo vel"><b id="vel-inicio">0</b> km/h</div>
-        <div class="gad abajo bt toca" id="g-bt"><svg class="ic" viewBox="0 0 24 24"><path d="M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z"/></svg><span>Bluetooth<small id="bt-estado">Sin conectar</small></span></div>
-        <div class="gad abajo ajus toca" data-ir="ajustes" id="g-ajustes"><svg class="ic" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.7a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg>Ajustes</div>
-        <div class="gad abajo apps toca" id="g-apps"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>Apps</div>
+        <!-- Piezas del inicio clásico que la demo aún usa por dentro (no se ven) -->
+        <div class="oculto">
+          <span id="fecha"></span><span id="saludo"></span><span id="i-volumen"></span>
+          <div id="avatar">MC</div><span id="nombre-carro">Mi carro</span>
+          <div id="g-emisora"></div><div id="g-emisora-sub"></div>
+          <div class="toca" data-accion="radio" id="g-radio"><svg class="ic icono-radio" viewBox="0 0 24 24"></svg></div>
+          <div id="g-bt"><small id="bt-estado">Sin conectar</small></div>
+        </div>
 
         <div class="emergente" id="panel-notif"><h3>Notificaciones</h3>
           <div class="contacto"><i>💬</i><span>Mensaje de ejemplo<br><small style="color:var(--sub);font-size:22px">«Ya voy en camino»</small></span></div>
@@ -414,13 +456,13 @@
       </section>
 
       <div class="velo" id="velo-novedades"><div class="dialogo">
-        <h2>Novedades de la versión 1.3.0</h2>
+        <h2>Novedades de la versión 1.4.0</h2>
         <ul>
-          <li>Lugares desde Google Maps, Waze o WhatsApp: compártelos con Cabina SV y la ruta sigue aquí.</li>
-          <li>Activar el mapa es más fácil: un asistente de 3 pasos encuentra solo tu token de Mapbox.</li>
-          <li>Respaldo de tus lugares y ajustes para cambiar de teléfono.</li>
-          <li>Música: barrita para adelantar y búsqueda en YouTube Music.</li>
-          <li>Clima en el mapa y recordatorio de cambio de aceite.</li>
+          <li>Pon canciones sin salir de Cabina SV: escribe o dicta y suenan en Deezer o YouTube Music, también manejando.</li>
+          <li>La canción exacta necesita la versión Premium de tu app de música (Cabina SV no cobra nada).</li>
+          <li>Si pausas la música de otra app, se queda en la tarjeta y ▶ la sigue.</li>
+          <li>Lugares de Google Maps con su punto exacto, también hoteles, restaurantes y negocios; y los de Waze con su nombre.</li>
+          <li>Al compartir o copiar un lugar, el mapa se abre solo con la ruta.</li>
         </ul>
         <div class="iniciar toca" id="b-entendido">Entendido</div>
       </div></div>
@@ -428,6 +470,13 @@
         <h2 id="terminar-tit">¿Terminar la navegación?</h2>
         <p id="terminar-txt">La guía por voz se detiene.</p>
         <div class="botones-d"><span class="toca" id="b-seguir">Seguir</span><span class="toca rojo" id="b-confirmar">Terminar</span></div>
+      </div></div>
+      <div class="velo" id="velo-cancion"><div class="dialogo">
+        <h2>Buscar canciones</h2>
+        <div class="campo-c"><input class="entrada" id="in-cancion" placeholder="Canción o artista" maxlength="40"><span class="mic toca" id="b-dictar" title="Buscar por voz"><svg class="ic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z"/></svg></span></div>
+        <div class="chips"><b>En:</b><span class="toca sel" data-appm="Deezer">Deezer</span><span class="toca" data-appm="YouTube Music">YouTube Music</span></div>
+        <p class="nota-c">La canción exacta necesita la versión Premium de tu app de música. Cabina SV no cobra nada. (En la demo suena una canción de ejemplo.)</p>
+        <div class="botones-d" style="margin-top:22px"><span class="toca" id="b-cancion-no">Cancelar</span><span class="toca" id="b-cancion-si" style="background:var(--a);color:#0b0d12">Buscar</span></div>
       </div></div>
       <div class="aviso" id="aviso"></div>
     </div>
@@ -447,8 +496,8 @@
 
   <div class="final">
     <div class="tarjeta">
-      <h2>La prueba cerrada ya comenzó</h2>
-      <p>Cabina SV llegará a Google Play en unos días: gratis, sin anuncios y sin cuentas.</p>
+      <h2>Ya casi en Google Play 🚀</h2>
+      <p>La versión 1.4.0 ya está con los probadores. Muy pronto Cabina SV llegará a Google Play para todos: gratis, sin anuncios y sin cuentas.</p>
       <a class="btn principal" href="https://www.tiktok.com/@cabinasv.oficial" target="_blank" rel="noopener">Seguir en TikTok para enterarme</a>
       <a class="btn" href="index.html">Ver todas las funciones</a>
     </div>
@@ -611,6 +660,7 @@
   esc.addEventListener('click', e => { const t = e.target.closest('[data-ir]'); if (t) ir(t.dataset.ir, t.dataset.abrir); });
   $('#g-buscar').onclick = e => { e.stopPropagation(); navegando ? ir('nav') : ir('buscar'); };
   $('#mapa-inicio').onclick = $('#chip-nav').onclick = () => { navegando ? ir('nav') : ir('buscar'); };
+  $('#d-nav').onclick = () => { navegando ? ir('nav') : ir('buscar'); };
   $('#g-apps').onclick = () => aviso('Aquí abres tus apps favoritas (Waze, Spotify, WhatsApp…) sin salir del tablero.');
 
   // Paneles de la barra: se cierran solos a los 8 s sin tocarlos
@@ -716,15 +766,17 @@
     ['Atardecer en El Zonte', 'Artista de ejemplo', 216, estilo(76, 55, false, [0, 4, 9, 5], 42, { bombo: [0], platillo: false, densidad: 0.4 })],
     ['Camino a casa', 'Grupo de ejemplo', 200, estilo(104, 51, false, [0, 7, 9, 5], 57)],
   ];
+  const TUYAS = CANCIONES.length; // las de "Mi música"; las buscadas en Deezer o YouTube Music se agregan después
   const COLORES = ['#3f7be0', '#e07a3f', '#3fbfa0', '#a35ad6', '#d6a35a', '#5ad66b'];
   let cancion = 1, sonando = false, seg = 0, irACancion = false;
   const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   function pintarCanciones() {
-    $('#filas').innerHTML = CANCIONES.map((c, i) =>
-      `<div class="fila toca ${i === cancion ? 'sonando' : ''}" data-cancion="${i}"><div class="cuad" style="background:linear-gradient(135deg,${COLORES[i]},#1b2029)"></div><span>${c[0]}<small>${c[1]}</small></span><span class="dur">${mmss(c[2])}</span></div>`).join('');
+    $('#filas').innerHTML = CANCIONES.map((c, i) => c[4] ? '' :
+      `<div class="fila toca ${i === cancion ? 'sonando' : ''}" data-cancion="${i}"><div class="cuad" style="background:linear-gradient(135deg,${COLORES[i % COLORES.length]},#1b2029)"></div><span>${c[0]}<small>${c[1]}</small></span><span class="dur">${mmss(c[2])}</span></div>`).join('');
     $$('.mini-can').forEach(e => e.textContent = CANCIONES[cancion][0]); $$('.mini-art').forEach(e => e.textContent = CANCIONES[cancion][1]);
     $('#g-can').textContent = CANCIONES[cancion][0]; $('#g-art').textContent = CANCIONES[cancion][1];
-    $('#g-portada').style.background = `linear-gradient(135deg, ${COLORES[cancion]}, #12223f)`;
+    $('#g-app').textContent = CANCIONES[cancion][4] || 'Cabina SV';
+    $('#g-portada').style.background = `linear-gradient(135deg, ${COLORES[cancion % COLORES.length]}, #12223f)`;
     $$('.total').forEach(e => e.textContent = mmss(CANCIONES[cancion][2]));
   }
   const pintarPlay = () => $$('.icono-play').forEach(e => e.innerHTML = sonando ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>');
@@ -736,15 +788,33 @@
     const a = e.target.closest('[data-accion]'); if (!a) return;
     const acc = a.dataset.accion;
     if (acc === 'play') sonando ? pausarCancion() : tocarCancion();
-    if (acc === 'sig' || acc === 'ant') { cancion = (cancion + (acc === 'sig' ? 1 : CANCIONES.length - 1)) % CANCIONES.length; seg = 0; if (sonando) tocarCancion(); else pintarCanciones(); }
+    if (acc === 'sig' || acc === 'ant') { const n = TUYAS; cancion = cancion >= n ? 0 : (cancion + (acc === 'sig' ? 1 : n - 1)) % n; seg = 0; if (sonando) tocarCancion(); else pintarCanciones(); }
     if (acc === 'radio') radioSonando ? pararRadio() : tocarRadio();
   });
   setInterval(() => {
     if (!sonando) return; seg++;
-    if (seg >= CANCIONES[cancion][2]) { cancion = (cancion + 1) % CANCIONES.length; seg = 0; tocarCancion(); }
+    if (seg >= CANCIONES[cancion][2]) { cancion = cancion >= TUYAS ? 0 : (cancion + 1) % TUYAS; seg = 0; tocarCancion(); }
     $$('.prog').forEach(e => e.style.width = (seg / CANCIONES[cancion][2] * 100) + '%');
     $$('.tiempo').forEach(e => e.textContent = mmss(seg));
   }, 1000);
+
+  // ================= Buscar canciones sin salir (Deezer o YouTube Music) =================
+  let appMusica = 'Deezer';
+  $('#g-buscar-cancion').onclick = () => { $('#in-cancion').value = ''; $('#velo-cancion').classList.add('ver'); setTimeout(() => $('#in-cancion').focus(), 50); evento('buscar-cancion'); };
+  $('#b-cancion-no').onclick = () => $('#velo-cancion').classList.remove('ver');
+  $('#b-dictar').onclick = () => { $('#in-cancion').value = 'Cumbia de ejemplo'; aviso('En la app se abre el dictado: «¿Qué canción pongo?». Funciona también manejando.'); };
+  esc.addEventListener('click', e => { const c = e.target.closest('[data-appm]'); if (c) { appMusica = c.dataset.appm; $$('[data-appm]').forEach(x => x.classList.toggle('sel', x === c)); } });
+  const pedirCancion = () => {
+    const q = $('#in-cancion').value.trim().replace(/[<>"&]/g, ''); if (!q) { $('#in-cancion').focus(); return; }
+    $('#velo-cancion').classList.remove('ver'); aviso(`Buscando «${q}» en ${appMusica}…`, 1800);
+    setTimeout(() => {
+      CANCIONES.push([q.replace(/^./, c => c.toUpperCase()), `${appMusica} · ejemplo`, 200, estilo(100 + (q.length * 7) % 30, 50 + q.length % 6, q.length % 2 === 0, [0, 5, 7, 5], q.length * 13), appMusica]);
+      cancion = CANCIONES.length - 1; seg = 0; tocarCancion();
+      aviso(`Suena en ${appMusica} y sigues en Cabina SV. Pausa y ▶ la controlan desde aquí.`, 4500); evento('cancion-buscada');
+    }, 1600);
+  };
+  $('#b-cancion-si').onclick = pedirCancion;
+  $('#in-cancion').addEventListener('keydown', e => { if (e.key === 'Enter') pedirCancion(); });
 
   // ================= Radio (necesita internet en la app real) =================
   const EMISORAS = [
@@ -832,7 +902,7 @@
         <p>En la demo se simula el radio del carro conectado.</p></div>`;
     if (cual === 'acerca') h += `<div class="caja"><h3>Novedades</h3><p style="margin:0 0 12px">Lo que cambió en cada versión de la app.</p><span class="boton-c toca" id="b-novedades">Ver novedades</span></div>
       <div class="caja"><h3>Tour de bienvenida</h3><span class="boton-c toca" id="b-tour">Ver el tour otra vez</span></div>
-      <div class="caja"><h3>Cabina SV 1.3.0</h3><p style="margin:0">Mapas: Mapbox · Lugares y calles sin internet: © colaboradores de OpenStreetMap · Rutas sin internet: GraphHopper · Radio: radio-browser.info · Clima: Open-Meteo</p></div>`;
+      <div class="caja"><h3>Cabina SV 1.4.0</h3><p style="margin:0">Mapas: Mapbox · Lugares y calles sin internet: © colaboradores de OpenStreetMap · Rutas sin internet: GraphHopper · Radio: radio-browser.info · Clima: Open-Meteo</p></div>`;
     d.innerHTML = h; d.scrollTop = 0;
     const ni = $('#in-nombre'), ci = $('#in-carro');
     if (ni) ni.oninput = () => { nombre = ni.value.trim(); reloj(); };
@@ -870,7 +940,7 @@
   // ================= Recorrido guiado =================
   const vuelveInicio = () => { if (actual !== 'inicio') ir('inicio'); };
   const GUIA = [
-    { txt: 'Este es el inicio: navegación, música, radio y velocidad en una sola pantalla, pensada para el soporte del carro. Toca «Siguiente».', sig: true },
+    { txt: 'Este es el inicio Cabina: mapa grande, tu música a la derecha y los botones a la izquierda, pensado para el soporte del carro. Toca «Siguiente».', sig: true },
     { txt: 'Toca «¿A dónde vamos?» para buscar un destino.', foco: '#g-buscar', espera: 'pantalla:buscar' },
     { txt: 'Elige «Puerto de La Libertad».', foco: '#s-libertad', espera: 'destino' },
     { txt: 'La app calcula la ruta. Toca «Iniciar navegación» (sube el volumen para oír la voz).', foco: '#b-iniciar', espera: 'iniciar' },
@@ -878,12 +948,14 @@
     { txt: 'La ruta sigue sin datos (solo en El Salvador). Toca la casita para ir al inicio: la navegación no se corta.', foco: '#b-casa', espera: 'casa' },
     { txt: 'En el mapa pequeño la ruta sigue avanzando. Si quieres, toca ▶ en la música. Luego toca el mapa para volver a la ruta.', foco: '#g-mapa', espera: 'pantalla:nav' },
     { txt: 'Toca «Terminar» cuando quieras, o espera a llegar.', foco: '#b-terminar', espera: 'terminada' },
-    { txt: 'Toca el botón de la carátula para abrir tu música.', foco: '#g-musica', espera: 'pantalla:musica', alEntrar: vuelveInicio },
+    { txt: 'Nuevo en la 1.4.0: toca la lupa de la música para poner una canción sin salir de la app.', foco: '#g-buscar-cancion', espera: 'buscar-cancion', alEntrar: vuelveInicio },
+    { txt: 'Escribe una canción o artista (o toca el micrófono), elige Deezer o YouTube Music y toca «Buscar».', foco: '#velo-cancion .dialogo', espera: 'cancion-buscada' },
+    { txt: 'Ahora toca el botón de Mi música (arriba a la derecha de la tarjeta) para abrir tu música del teléfono.', foco: '#g-musica', espera: 'pantalla:musica', alEntrar: vuelveInicio },
     { txt: 'Se abre en la carpeta de la canción que suena. Toca una canción para escucharla. Si no tocas nada en 15 segundos, vuelve sola al inicio.', espera: 'auto-inicio', sig: true },
     { txt: 'Toca «Ajustes».', foco: '#g-ajustes', espera: 'pantalla:ajustes', alEntrar: vuelveInicio },
-    { txt: 'En «Perfil», elige el logo de tu carro y escribe tu nombre.', foco: '#detalle', espera: 'logo', sig: true },
+    { txt: 'En «Perfil» escribe tu nombre: el saludo es tuyo.', foco: '#detalle', espera: 'logo', sig: true },
     { txt: 'Entra a «Apariencia»: cambia entre tema claro y oscuro y elige un color. Después vuelve al inicio para verlo.', foco: '[data-aj="apariencia"]', espera: 'color', sig: true },
-    { txt: '¡Listo! Ya viste lo principal. Sigue explorando: pon la radio, activa las llamadas en «Pantalla de inicio» o mira las Novedades en «Acerca de».', fin: true },
+    { txt: '¡Listo! Ya viste lo principal. En la app también puedes compartir un lugar desde Google Maps o Waze y la ruta se abre sola. Sigue explorando: pon la radio o mira las Novedades en «Acerca de».', fin: true },
   ];
   let paso = 0;
   function mostrarPaso() {

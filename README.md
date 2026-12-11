@@ -20,7 +20,12 @@ Hecha en El Salvador 🇸🇻. Calcula la ruta y te guía por voz **sin internet
 
 ## 🚀 Ya casi en Google Play
 
-Más de 12 personas de El Salvador probaron Cabina SV durante la prueba cerrada que pide Google. Con sus opiniones, la app ya va por la **versión 1.3.0** y muy pronto se publicará para todos en Google Play. Las inscripciones para probar ya cerraron. ¡Gracias a cada probador!
+Más de 12 personas de El Salvador probaron Cabina SV durante la prueba cerrada que pide Google. Con sus opiniones, la app ya va por la **versión 1.4.0** y muy pronto se publicará para todos en Google Play. Las inscripciones para probar ya cerraron. ¡Gracias a cada probador!
+
+### Lo nuevo en la 1.4.0
+- **Pon canciones sin salir de Cabina SV**: escribe o dicta y suenan en Deezer o YouTube Music, también manejando con ayuda del copiloto. La canción exacta necesita la versión Premium de esa app (no la cobra Cabina SV).
+- **Lugares de Google Maps con su punto exacto**, también hoteles, restaurantes y negocios; y los de Waze con su nombre.
+- Si pausas la música de otra app, se queda en la tarjeta y ▶ la sigue.
 
 ### Lo nuevo en la 1.3.0
 - **Lugares desde Google Maps, Waze o WhatsApp**: toca Compartir → Cabina SV (o copia el enlace) y la ruta sigue dentro de la app.
@@ -81,7 +86,7 @@ Más de 12 personas de El Salvador probaron Cabina SV durante la prueba cerrada 
 
 | | |
 |---|---|
-| **Versión** | 1.3.0 |
+| **Versión** | 1.4.0 |
 | **Sistema** | Android 8.0 o superior |
 | **Orientación** | Horizontal (gira 180° si volteas el teléfono) |
 | **Tamaño aproximado** | 55 a 75 MB según el teléfono |
